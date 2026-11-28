@@ -24,6 +24,7 @@
     card.appendChild(av);
     var body = el("div"); var nm = el("div", "nm"); var link = el(extra ? "a" : "span", "", u.username); if (extra) { link.href = "player.html?name=" + encodeURIComponent(u.username); link.style.textDecoration = "none"; }
     nm.appendChild(link); nm.appendChild(N.badges(u)); if (u.seed) { nm.appendChild(el("span", "badge example", "example")); } body.appendChild(nm);
+    if (u.gender || u.orientation) { body.appendChild(idTags(u)); }
     if (u.bio) { body.appendChild(el("p", "", u.bio)); }
     if (extra) { body.appendChild(extra); }
     card.appendChild(body); return card;
@@ -33,37 +34,28 @@
 
   /* HOME */
   P.index = function (me) {
-    var s = el("section", "home"); var w = el("div", "wrap"); s.appendChild(w); app.appendChild(s);
+    var s = el("section", "home"); var w = el("div", "wrap hub"); s.appendChild(w); app.appendChild(s);
     w.appendChild(el("h1", "", "Nobsek"));
-    var live = el("div", "live"); w.appendChild(live);
-    api.stats().then(function (st) {
-      [[st.players, "players"], [st.online, "online now"]].forEach(function (x) { var d = el("div"); d.appendChild(el("b", "", String(x[0]))); d.appendChild(el("span", "", x[1])); live.appendChild(d); });
+    w.appendChild(el("p", "home-hint", me ? "Welcome back, " + me.username + " 👋" : "Hang out, chat and match with other players. Right in your browser."));
+    var live = el("div", "stat-box"); w.appendChild(live);
+    function stat(label, dot) { var d = el("div"); var b = el("b", "", "–"); var row = el("p", "num"); if (dot) { row.appendChild(el("span", "live-dot")); } row.appendChild(b); d.appendChild(row); d.appendChild(el("span", "", label)); live.appendChild(d); return b; }
+    var onB = stat("online now", true), regB = stat("registered");
+    api.stats().then(function (st) { onB.textContent = String(st.online); regB.textContent = String(st.players); }, function () { /* keep the dashes */ });
+    if (!me) { var sg = el("a", "btn big signin", "Sign up / Sign in"); sg.href = "auth.html"; w.appendChild(sg); }
+    var grid = el("div", "tiles"); w.appendChild(grid);
+    var T = [["play.html", "▶️", "Play", "Jump in the game", "pink"], ["match.html", "💘", "Match", "Accept or refuse profiles", "red"],
+      ["messages.html", "💬", "Messages", "Chat rooms with other players", ""], ["players.html", "🔍", "Players", "Look somebody up", ""]];
+    if (me) { T.push(["friends.html", "🌈", "Friends", "Your friends and requests", ""], ["player.html?name=" + encodeURIComponent(me.username), "😊", "Your profile", "Picture, description, who you are", ""]); }
+    if (cfg.links.discord) { T.push([cfg.links.discord, "🎧", "Discord", "News and events", "blurple"]); }
+    T.forEach(function (d) {
+      var a = el("a", "tile " + d[4]); a.href = d[0]; if (/^https?:/.test(d[0])) { a.target = "_blank"; a.rel = "noopener"; }
+      a.appendChild(el("span", "emo", d[1])); a.appendChild(el("strong", "", d[2])); var sm = el("small", "", d[3]); a.appendChild(sm); grid.appendChild(a);
+      if (d[2] === "Friends") { api.friends().then(function (r) { if (r.requests.length) { sm.textContent = "🔔 " + r.requests.length + " request" + (r.requests.length > 1 ? "s" : "") + " waiting"; a.classList.add("alert"); } }, function () { /* keep the default text */ }); }
     });
-    var cta = el("div", "cta"); w.appendChild(cta);
-    var go = el("a", "btn primary big", "Play"); go.href = "play.html"; cta.appendChild(go);
-    if (!me) {
-      var join = el("a", "btn big", "Create an account"); join.href = "auth.html?mode=register"; cta.appendChild(join);
-      var hint = el("p", "home-hint"); hint.appendChild(document.createTextNode("Already have an account? ")); var si = el("a", "", "Sign in"); si.href = "auth.html"; hint.appendChild(si); w.appendChild(hint);
-    } else { w.insertBefore(el("p", "home-hint", "Welcome back, " + me.username), live); }
-    var how = el("section", "how"); var hw = el("div", "wrap"); how.appendChild(hw); s.parentNode.insertBefore(how, s.nextSibling);
-    var doors = el("div", "doors"); hw.appendChild(doors);
-    var ICON = {
-      chat: '<path d="M4 5h16v11H9l-5 4z"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6"/><path d="M16 5a3.5 3.5 0 010 7M18 14c2.5.6 3.5 2.6 3.5 6"/>',
-      star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', news: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/>'
-    };
-    ICON.heart = '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>';
-    ICON.user = '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>';
-    var tiles = [["messages.html", "chat", "Messages", "Chat rooms with other players"], ["players.html", "people", "Players", "Find people and add friends"],
-      ["vip.html", "star", "VIP and coins", "Daily coins, shop, supporter perks"], ["updates.html", "news", "Updates", "Everything that changed"], ["faq.html", "help", "FAQ", "Quick answers"]];
-    if (me) { tiles.splice(2, 0, ["friends.html", "heart", "Friends", "Your friends and requests"], ["player.html?name=" + encodeURIComponent(me.username), "user", "My profile", "Edit your bio and colour"]); }
-    tiles.forEach(function (d) {
-      var a = el("a", "door"); a.href = d[0];
-      if (d[1] === "heart") { api.friends().then(function (r) { if (r.requests.length) { a.querySelector("small").textContent = r.requests.length + " friend request" + (r.requests.length > 1 ? "s" : "") + " waiting"; a.classList.add("alert"); } }, function () { /* keep the default text */ }); } var ic = el("span", "ico"); ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[d[1]] + "</svg>"; a.appendChild(ic);
-      var t = el("span"); t.appendChild(el("strong", "", d[2])); t.appendChild(el("small", "", d[3])); a.appendChild(t); doors.appendChild(a);
-    });
-    var links = el("div", "links"); hw.appendChild(links);
-    if (cfg.links.discord) { var dl = el("a", "", "Discord"); dl.href = cfg.links.discord; dl.target = "_blank"; dl.rel = "noopener"; links.appendChild(dl); }
-    [["rules.html", "Rules"], ["terms.html", "Terms"]].forEach(function (x) { var a = el("a", "", x[1]); a.href = x[0]; links.appendChild(a); });
+    var vip = el("a", "tile vip-tile"); vip.href = "vip.html"; vip.appendChild(el("strong", "", "⭐ VIP")); vip.appendChild(el("small", "", "VIP room · name colour · profile banner · daily coins")); w.appendChild(vip);
+    var links = el("div", "links");
+    [["updates.html", "📰 Updates"], ["faq.html", "❓ FAQ"], ["rules.html", "Rules"], ["terms.html", "Terms · 18+"]].forEach(function (x) { var a = el("a", "", x[1]); a.href = x[0]; links.appendChild(a); });
+    w.appendChild(links);
   };
 
   /* SIGN IN / REGISTER */
@@ -167,6 +159,99 @@
     draw();
   };
 
+  /* MATCH */
+  var GENDER = { male: "♂️ Male", female: "♀️ Female", nonbinary: "⚧️ Non-binary", femboy: "🎀 Femboy", transwoman: "🏳️‍⚧️ Trans woman", transman: "🏳️‍⚧️ Trans man", other: "✨ Other" };
+  var ORIENT = { straight: "Straight", gay: "Gay", lesbian: "Lesbian", bisexual: "Bisexual", pansexual: "Pansexual", asexual: "Asexual", other: "Other" };
+  function idTags(u) {
+    var f = el("div", "id-tags");
+    if (u.gender && GENDER[u.gender]) { f.appendChild(el("span", "id-tag", GENDER[u.gender])); }
+    if (u.orientation && ORIENT[u.orientation]) { f.appendChild(el("span", "id-tag", "💞 " + ORIENT[u.orientation])); }
+    return f;
+  }
+  P.match = function (me) {
+    var w = section("narrow"); head(w, "Match", "Meet someone", "Accept or refuse. When you both accept, it's a match.");
+    if (!me) { signedOutNotice(w, "Sign in to see profiles and match."); return; }
+    if (!api.matchNext) { var n0 = el("div", "notice"); n0.appendChild(el("p", "", "Match works when the server is connected.")); w.appendChild(n0); return; }
+    var stage = el("div", "swipe-stage"); w.appendChild(stage);
+    var btns = el("div", "swipe-btns"); w.appendChild(btns);
+    var no = el("button", "swipe-btn no", "✕"); no.type = "button"; no.setAttribute("aria-label", "Refuse"); no.title = "Refuse (left arrow)";
+    var yes = el("button", "swipe-btn yes", "♥"); yes.type = "button"; yes.setAttribute("aria-label", "Accept"); yes.title = "Accept (right arrow)";
+    btns.appendChild(no); btns.appendChild(yes);
+    w.appendChild(el("h3", "", "Your matches")); w.lastChild.style.marginTop = "40px";
+    var list = el("div", "people"); list.style.marginTop = "14px"; w.appendChild(list);
+    var cur = null, busy = false;
+
+    function drawMatches() {
+      api.matches().then(function (us) {
+        list.textContent = "";
+        if (!us.length) { list.appendChild(el("p", "muted", "No match yet. Keep going!")); return; }
+        us.forEach(function (u) { list.appendChild(personCard(u)); });
+      }, function () { /* the toast shows errors elsewhere */ });
+    }
+    function empty() {
+      cur = null; stage.textContent = ""; btns.hidden = true;
+      var n = el("div", "notice"); n.appendChild(el("h3", "", "You've seen everyone 👀")); n.appendChild(el("p", "", "Come back later for new people, or look again at the ones you refused."));
+      var again = el("button", "btn", "See refused profiles again"); again.type = "button";
+      again.addEventListener("click", function () { api.matchReset().then(next, function (x) { N.toast(x.message); }); });
+      n.appendChild(again); stage.appendChild(n);
+    }
+    function card(u) {
+      var c = el("div", "swipe-card");
+      var pic = el("div", "swipe-pic"); pic.style.setProperty("--h", u.hue == null ? 260 : u.hue);
+      if (u.avatar) { var img = el("img"); img.alt = ""; img.referrerPolicy = "no-referrer"; img.src = u.avatar; img.draggable = false; img.onerror = function () { img.remove(); pic.textContent = u.username.charAt(0).toUpperCase(); }; pic.appendChild(img); }
+      else { pic.textContent = u.username.charAt(0).toUpperCase(); }
+      c.appendChild(pic);
+      c.appendChild(el("span", "stamp like", "LIKE")); c.appendChild(el("span", "stamp nope", "NOPE"));
+      var info = el("div", "swipe-info");
+      var nm = el("div", "nm"); var a = el("a", "", u.username); a.href = "player.html?name=" + encodeURIComponent(u.username); nm.appendChild(a); nm.appendChild(N.badges(u));
+      if (u.online) { nm.appendChild(el("span", "online-dot", "online")); }
+      info.appendChild(nm); info.appendChild(idTags(u));
+      info.appendChild(el("p", "bio", u.bio || "No description yet."));
+      c.appendChild(info);
+      /* drag to swipe */
+      var x0 = null, dx = 0;
+      c.addEventListener("pointerdown", function (e) { if (e.target.closest("a")) { return; } x0 = e.clientX; dx = 0; c.setPointerCapture(e.pointerId); c.classList.add("drag"); });
+      c.addEventListener("pointermove", function (e) { if (x0 === null) { return; } dx = e.clientX - x0; c.style.transform = "translateX(" + dx + "px) rotate(" + dx / 18 + "deg)"; c.classList.toggle("liking", dx > 50); c.classList.toggle("noping", dx < -50); });
+      function up() { if (x0 === null) { return; } x0 = null; c.classList.remove("drag"); if (Math.abs(dx) > 110) { decide(dx > 0); } else { c.style.transform = ""; c.classList.remove("liking", "noping"); } }
+      c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
+      return c;
+    }
+    function next() {
+      api.matchNext().then(function (u) {
+        if (!u) { empty(); return; }
+        cur = u; stage.textContent = ""; btns.hidden = false; stage.appendChild(card(u));
+      }, function (x) { stage.textContent = ""; var n = el("div", "notice"); n.appendChild(el("p", "", x.message)); stage.appendChild(n); });
+    }
+    function decide(like) {
+      if (!cur || busy) { return; } busy = true;
+      var c = $(".swipe-card", stage), u = cur;
+      if (c) { c.classList.add(like ? "gone-right" : "gone-left"); }
+      api.swipe(u.username, like).then(function (r) {
+        busy = false;
+        if (r.matched) { celebrate(r.user); drawMatches(); }
+        setTimeout(next, 220);
+      }, function (x) { busy = false; N.toast(x.message); if (c) { c.classList.remove("gone-right", "gone-left"); c.style.transform = ""; } });
+    }
+    function celebrate(u) {
+      var d = el("dialog", "match-box");
+      d.appendChild(el("p", "match-title", "💘 It's a match!"));
+      var pair = el("div", "match-pair"); pair.appendChild(N.avatar(me, "big")); pair.appendChild(N.avatar(u, "big")); d.appendChild(pair);
+      d.appendChild(el("p", "", "You and " + u.username + " like each other."));
+      var row = el("div", "actions-row"); row.style.justifyContent = "center";
+      var see = el("a", "btn primary", "See their profile"); see.href = "player.html?name=" + encodeURIComponent(u.username); row.appendChild(see);
+      var keep = el("button", "btn", "Keep swiping"); keep.type = "button"; keep.addEventListener("click", function () { d.close(); d.remove(); }); row.appendChild(keep);
+      d.appendChild(row); document.body.appendChild(d); d.showModal();
+    }
+    no.addEventListener("click", function () { decide(false); });
+    yes.addEventListener("click", function () { decide(true); });
+    document.addEventListener("keydown", function (e) { if (document.querySelector("dialog[open]") || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { return; } if (e.key === "ArrowLeft") { decide(false); } if (e.key === "ArrowRight") { decide(true); } });
+    if (!me.avatar || !me.gender) {
+      var tip = el("div", "notice"); tip.style.marginBottom = "16px"; tip.appendChild(el("p", "", "📸 Add a photo, your gender and your orientation so people know who you are."));
+      var go = el("a", "btn small primary", "Edit my profile"); go.href = "player.html?name=" + encodeURIComponent(me.username); tip.appendChild(go); w.insertBefore(tip, stage);
+    }
+    next(); drawMatches();
+  };
+
   /* PLAYERS */
   P.players = function () {
     var w = section(); head(w, "Players", "Find players", "Everyone who registered on Nobsek.");
@@ -186,19 +271,49 @@
       var ban = el("div", "banner"); if (u.perks && u.perks.banner) { ban.style.background = "linear-gradient(120deg, hsl(" + u.hue + " 55% 45%), hsl(" + ((u.hue + 60) % 360) + " 55% 30%))"; } card.appendChild(ban);
       var tr = el("div", "top-row"); tr.appendChild(N.avatar(u, "big")); var t = el("div"); var h = el("h2", "", u.username); if (u.vip) { h.style.color = "#ffd666"; } t.appendChild(h);
       var line = el("div"); line.appendChild(N.badges(u)); if (u.seed) { line.appendChild(el("span", "badge example", "example")); } t.appendChild(line); tr.appendChild(t); card.appendChild(tr);
+      card.appendChild(idTags(u));
       card.appendChild(el("p", "bio", u.bio || "No bio yet."));
       var kv = el("dl", "kv"); [["Joined", new Date(u.joined).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })], ["Last seen", u.online ? "Online now" : N.ago(u.last)]].forEach(function (x) { kv.appendChild(el("dt", "", x[0])); kv.appendChild(el("dd", "", x[1])); }); card.appendChild(kv);
       var act = el("div", "actions-row"); card.appendChild(act);
       if (u.self) {
         var fl = el("a", "btn", "My friends"); fl.href = "friends.html"; act.appendChild(fl);
-        var form = el("form"); form.style.marginTop = "22px"; form.appendChild(el("label", "label", "Your bio")); var ta = el("textarea", "textarea"); ta.value = u.bio || ""; ta.maxLength = 280; form.appendChild(ta);
+        var form = el("form"); form.style.marginTop = "22px"; form.appendChild(el("label", "label", "Your description")); var ta = el("textarea", "textarea"); ta.value = u.bio || ""; ta.maxLength = 500; ta.placeholder = "Write whatever you want about yourself"; form.appendChild(ta);
         var cnt = el("p", "hint", ""); cnt.style.textAlign = "right"; cnt.style.margin = "4px 0 0"; form.appendChild(cnt);
-        function counter() { cnt.textContent = ta.value.length + " / 280"; } ta.addEventListener("input", counter); counter();
+        function counter() { cnt.textContent = ta.value.length + " / 500"; } ta.addEventListener("input", counter); counter();
         var hue = u.hue;
         if (me.vip || (u.perks && u.perks.color)) { form.appendChild(el("p", "label", "Avatar colour")); form.lastChild.style.marginTop = "14px"; var sw = el("div", "swatches"); [10, 45, 130, 190, 262, 320].forEach(function (hh) { var b = el("button", "swatch"); b.type = "button"; b.style.background = "hsl(" + hh + " 55% 80%)"; b.setAttribute("aria-label", "Colour " + hh); b.setAttribute("aria-pressed", String(hh === hue)); b.addEventListener("click", function () { hue = hh; $$(".swatch", sw).forEach(function (o) { o.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); }); sw.appendChild(b); }); form.appendChild(sw); }
         else { form.appendChild(el("p", "hint", "Avatar colour: buy it in the VIP shop.")); }
+        function pick(label, map, val) { var f = el("div"); f.style.marginTop = "14px"; f.appendChild(el("label", "label", label)); var s = el("select", "select"); var o0 = el("option", "", "Not shown"); o0.value = ""; s.appendChild(o0); Object.keys(map).forEach(function (k) { var o = el("option", "", map[k]); o.value = k; if (k === val) { o.selected = true; } s.appendChild(o); }); f.appendChild(s); form.appendChild(f); return s; }
+        var gSel = pick("Gender", GENDER, u.gender), oSel = pick("Orientation", ORIENT, u.orientation);
         var save = el("button", "btn primary", "Save"); save.type = "submit"; save.style.marginTop = "14px"; form.appendChild(save); card.appendChild(form);
-        form.addEventListener("submit", function (e) { e.preventDefault(); save.disabled = true; save.textContent = "Saving..."; api.updateProfile({ bio: ta.value, hue: hue }).then(function () { N.toast("Profile saved"); save.disabled = false; save.textContent = "Save"; $(".bio", card).textContent = ta.value || "No bio yet."; }, function (x) { N.toast(x.message); save.disabled = false; save.textContent = "Save"; }); });
+        if (api.setPhoto) {
+          var ph = el("div", "photo-box"); ph.appendChild(el("p", "label", "Profile picture"));
+          var rb = el("form", "tools"); var rin = el("input", "input"); rin.placeholder = "Your Roblox username"; rin.setAttribute("aria-label", "Roblox username"); rin.maxLength = 20;
+          var rgo = el("button", "btn", "Use my Roblox picture"); rgo.type = "submit"; rb.appendChild(rin); rb.appendChild(rgo); ph.appendChild(rb);
+          rb.addEventListener("submit", function (e) { e.preventDefault(); var n = rin.value.trim(); if (!n) { return; } rgo.disabled = true; rgo.textContent = "Looking...";
+            api.setRoblox(n).then(function () { N.toast("Roblox picture added"); show(); }, function (x) { N.toast(x.message); rgo.disabled = false; rgo.textContent = "Use my Roblox picture"; }); });
+          var row2 = el("div", "actions-row"); ph.appendChild(row2);
+          var file = el("input"); file.type = "file"; file.accept = "image/jpeg,image/png,image/webp"; file.hidden = true; row2.appendChild(file);
+          var up = el("button", "btn", "📷 Upload my own picture"); up.type = "button"; up.addEventListener("click", function () { file.click(); }); row2.appendChild(up);
+          if (u.avatar) { var rmv = el("button", "btn", "Remove picture"); rmv.type = "button"; rmv.addEventListener("click", function () { if (!confirm("Remove your profile picture?")) { return; } api.removePhoto().then(function () { N.toast("Picture removed"); show(); }, function (x) { N.toast(x.message); }); }); row2.appendChild(rmv); }
+          file.addEventListener("change", function () {
+            var f = file.files && file.files[0]; file.value = ""; if (!f) { return; }
+            if (!/^image\//.test(f.type)) { N.toast("Pick a picture file."); return; }
+            var img = new Image(), url = URL.createObjectURL(f);
+            img.onload = function () {
+              var side = Math.min(img.width, img.height), out = 400, cv = document.createElement("canvas"); cv.width = cv.height = out;
+              cv.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, out, out); URL.revokeObjectURL(url);
+              var data = cv.toDataURL("image/jpeg", 0.85); if (data.length > 370000) { data = cv.toDataURL("image/jpeg", 0.6); }
+              up.disabled = true; up.textContent = "Uploading...";
+              api.setPhoto(data).then(function () { N.toast("Picture updated"); show(); }, function (x) { N.toast(x.message); up.disabled = false; up.textContent = "📷 Upload my own picture"; });
+            };
+            img.onerror = function () { URL.revokeObjectURL(url); N.toast("That picture could not be opened."); };
+            img.src = url;
+          });
+          ph.appendChild(el("p", "hint", "The picture is cut to a square. No nudity on profile pictures: it can get your account banned."));
+          card.appendChild(ph);
+        }
+        form.addEventListener("submit", function (e) { e.preventDefault(); save.disabled = true; save.textContent = "Saving..."; api.updateProfile({ bio: ta.value, hue: hue, gender: gSel.value, orientation: oSel.value }).then(function () { N.toast("Profile saved"); save.disabled = false; save.textContent = "Save"; show(); }, function (x) { N.toast(x.message); save.disabled = false; save.textContent = "Save"; }); });
         if (api.deleteAccount && u.role !== "owner") {
           var dz = el("form"); dz.style.marginTop = "28px"; dz.appendChild(el("p", "label", "Delete my account"));
           dz.appendChild(el("p", "hint", "This removes your profile, friends, coins and chat messages for good. It cannot be undone."));
