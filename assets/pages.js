@@ -683,10 +683,10 @@
       if (!isMain) { t.appendChild(el("span", "badge vip", "VIP")); if (s.private) { t.appendChild(el("span", "badge", "friends only")); } if (s.tag && TAG[s.tag]) { t.appendChild(el("span", "srv-tag", TAG[s.tag])); } }
       info.appendChild(t);
       if (!isMain) { var h = el("p", "srv-host"); h.appendChild(document.createTextNode("hosted by ")); var a = el("a", "", s.host); a.href = "player.html?name=" + encodeURIComponent(s.host); a.style.color = "hsl(" + (s.hostHue == null ? 260 : s.hostHue) + " 80% 75%)"; h.appendChild(a); info.appendChild(h); }
-      else { info.appendChild(el("p", "srv-host", "Always open, no limit")); }
+      else { info.appendChild(el("p", "srv-host", "Up to 10 players")); }
       info.appendChild(faces(s.players, s.count)); r.appendChild(info);
-      r.appendChild(bar(s.count, isMain ? 0 : s.max));
-      var full = !isMain && s.count >= s.max;
+      r.appendChild(bar(s.count, isMain ? 10 : s.max)); // main server: 10 players max (MAIN_MAX in the API)
+      var full = s.count >= (isMain ? 10 : s.max);
       var j = el("a", "btn " + (full ? "" : "primary"), full ? "Full" : "Join"); if (full) { j.classList.add("off"); } else { j.href = gameLink(isMain ? "main" : s.id); }
       r.appendChild(j);
       return r;
