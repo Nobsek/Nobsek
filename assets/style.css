@@ -525,3 +525,31 @@ button.heart-btn:not([disabled]):hover { transform: scale(1.06); background: rgb
 .tile.pink .ico, .tile.red .ico { background: rgba(255, 255, 255, 0.16); }
 .tile.pink .ico svg, .tile.red .ico svg { stroke: #fff; }
 .tile:hover .ico { transform: scale(1.08) rotate(-4deg); transition: transform 0.2s ease; }
+
+/* profile: friends row, click-to-edit picture and banner, pill pickers (2026-11-28) */
+.friends-head { display: inline-flex; align-items: center; gap: 6px; margin: 22px 0 0; font-size: 18px; font-weight: 700; color: var(--text); text-decoration: none; }
+a.friends-head:hover { color: #c4b5fd; }
+.friends-head .chev { font-size: 22px; line-height: 1; color: var(--muted); }
+.friends-row { display: flex; gap: 14px; margin-top: 12px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+.friend { display: grid; justify-items: center; gap: 6px; flex: none; width: 84px; text-decoration: none; color: var(--text); font-size: 13px; font-weight: 600; }
+.friend span:last-child { max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friend:hover .avatar { box-shadow: 0 0 0 2px #a78bfa; }
+.avatar.mid { width: 72px; height: 72px; font-size: 26px; }
+.avatar .dot.on { right: 2px; bottom: 2px; }
+.editable { cursor: pointer; position: relative; }
+.editable::after { content: "Edit"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: rgba(8, 6, 16, 0.55); color: #fff; font: 700 13px var(--font); letter-spacing: 0.04em; opacity: 0; transition: opacity 0.15s; }
+.editable:hover::after, .editable:focus-visible::after { opacity: 1; }
+.editable.busy::after { content: "..."; opacity: 1; }
+.banner.editable::after { border-radius: 0; }
+.edit-sheet { display: grid; gap: 10px; max-width: 360px; }
+.edit-sheet h3 { margin-bottom: 4px; }
+.edit-sheet .btn { width: 100%; }
+.edit-sheet .tools { display: flex; gap: 8px; }
+.edit-sheet .tools .input { flex: 1; }
+.edit-sheet .tools .btn { width: auto; }
+.edit-sheet p { margin: 0; color: var(--muted); }
+.btn.danger { color: #ff8a9b; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.edit-form { margin-top: 24px; }
+.edit-form .label { margin-top: 16px; }
+.edit-form .chips { margin-top: 8px; }
