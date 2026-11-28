@@ -37,6 +37,7 @@
     var f = document.createDocumentFragment();
     if (u.role && u.role !== "player") { f.appendChild(el("span", "badge " + u.role, u.role)); }
     else if (u.vip) { f.appendChild(el("span", "badge vip", "VIP")); }
+    if (u.grade) { f.appendChild(el("span", "badge grade g-" + u.grade.replace("+", "-plus"), u.grade.toUpperCase())); }
     return f;
   }
   var toastTimer;
