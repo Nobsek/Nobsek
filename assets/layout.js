@@ -73,7 +73,7 @@
     bar.appendChild(brand);
     var nav = el("nav"); nav.setAttribute("aria-label", "More");
     var EMO = { play: "▶️", match: "💘", messages: "💬", players: "🔍", vip: "⭐", updates: "📰", faq: "❓" };
-    NAV.forEach(function (n) { var a = el("a", "pill-" + n[2]); if (EMO[n[2]]) { a.appendChild(el("span", "emo", EMO[n[2]])); } a.appendChild(document.createTextNode(n[1])); a.href = n[0]; if (n[2] === page) { a.setAttribute("aria-current", "page"); } nav.appendChild(a); });
+    NAV.forEach(function (n) { var a = el("a", "pill-" + n[2]); a.appendChild(document.createTextNode(n[1])); a.href = n[0]; if (n[2] === page) { a.setAttribute("aria-current", "page"); } nav.appendChild(a); });
     bar.appendChild(nav);
 
     var acct = el("div", "acct");

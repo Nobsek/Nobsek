@@ -36,25 +36,33 @@
   P.index = function (me) {
     var s = el("section", "home"); var w = el("div", "wrap hub"); s.appendChild(w); app.appendChild(s);
     w.appendChild(el("h1", "", "Nobsek"));
-    w.appendChild(el("p", "home-hint", me ? "Welcome back, " + me.username + " 👋" : "Hang out, chat and match with other players. Right in your browser."));
+    w.appendChild(el("p", "home-hint", me ? "Welcome back, " + me.username : "Hang out, chat and match with other players. Right in your browser."));
     var live = el("div", "stat-box"); w.appendChild(live);
     function stat(label, dot) { var d = el("div"); var b = el("b", "", "–"); var row = el("p", "num"); if (dot) { row.appendChild(el("span", "live-dot")); } row.appendChild(b); d.appendChild(row); d.appendChild(el("span", "", label)); live.appendChild(d); return b; }
     var onB = stat("in game now", true), regB = stat("registered");
     api.stats().then(function (st) { onB.textContent = String(st.playing != null ? st.playing : st.online); regB.textContent = String(st.players); }, function () { /* keep the dashes */ });
     if (!me) { var sg = el("a", "btn big signin", "Sign up / Sign in"); sg.href = "auth.html"; w.appendChild(sg); }
     var grid = el("div", "tiles"); w.appendChild(grid);
-    var T = [["play.html", "▶️", "Play", "Jump in the game", "pink"], ["match.html", "💘", "Match", "Accept or refuse profiles", "red"],
-      ["messages.html", "💬", "Messages", "Chat rooms with other players", ""], ["players.html", "🔍", "Players", "Look somebody up", ""]];
-    if (me) { T.push(["friends.html", "🌈", "Friends", "Your friends and requests", ""], ["player.html?name=" + encodeURIComponent(me.username), "😊", "Your profile", "Picture, description, who you are", ""]); }
-    if (cfg.links.discord) { T.push([cfg.links.discord, "🎧", "Discord", "News and events", "blurple"]); }
+    var ICO = {
+      play: '<path d="M7 4l13 8-13 8z"/>', match: '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',
+      chat: '<path d="M4 5h16v11H9l-5 4z"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+      people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6"/><path d="M16 5a3.5 3.5 0 010 7M18 14c2.5.6 3.5 2.6 3.5 6"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+      link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'
+    };
+    var T = [["play.html", "play", "Play", "Jump in the game", "pink"], ["match.html", "match", "Match", "Accept or refuse profiles", "red"],
+      ["messages.html", "chat", "Messages", "Chat rooms with other players", ""], ["players.html", "search", "Players", "Look somebody up", ""]];
+    if (me) { T.push(["friends.html", "people", "Friends", "Your friends and requests", ""], ["player.html?name=" + encodeURIComponent(me.username), "user", "Your profile", "Picture, description, who you are", ""]); }
+    T.push(["vip.html", "star", "VIP and coins", "Daily coins, shop, supporter perks", ""]);
+    if (cfg.links.discord) { T.push([cfg.links.discord, "link", "Discord", "News and events", ""]); }
     T.forEach(function (d) {
       var a = el("a", "tile " + d[4]); a.href = d[0]; if (/^https?:/.test(d[0])) { a.target = "_blank"; a.rel = "noopener"; }
-      a.appendChild(el("span", "emo", d[1])); a.appendChild(el("strong", "", d[2])); var sm = el("small", "", d[3]); a.appendChild(sm); grid.appendChild(a);
-      if (d[2] === "Friends") { api.friends().then(function (r) { if (r.requests.length) { sm.textContent = "🔔 " + r.requests.length + " request" + (r.requests.length > 1 ? "s" : "") + " waiting"; a.classList.add("alert"); } }, function () { /* keep the default text */ }); }
+      var ic = el("span", "ico"); ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[d[1]] + "</svg>"; a.appendChild(ic);
+      a.appendChild(el("strong", "", d[2])); var sm = el("small", "", d[3]); a.appendChild(sm); grid.appendChild(a);
+      if (d[2] === "Friends") { api.friends().then(function (r) { if (r.requests.length) { sm.textContent = r.requests.length + " request" + (r.requests.length > 1 ? "s" : "") + " waiting"; a.classList.add("alert"); } }, function () { /* keep the default text */ }); }
     });
-    var vip = el("a", "tile vip-tile"); vip.href = "vip.html"; vip.appendChild(el("strong", "", "⭐ VIP")); vip.appendChild(el("small", "", "VIP room · name colour · profile banner · daily coins")); w.appendChild(vip);
     var links = el("div", "links");
-    [["updates.html", "📰 Updates"], ["faq.html", "❓ FAQ"], ["rules.html", "Rules"], ["terms.html", "Terms · 18+"]].forEach(function (x) { var a = el("a", "", x[1]); a.href = x[0]; links.appendChild(a); });
+    [["updates.html", "Updates"], ["faq.html", "FAQ"], ["rules.html", "Rules"], ["terms.html", "Terms · 18+"]].forEach(function (x) { var a = el("a", "", x[1]); a.href = x[0]; links.appendChild(a); });
     w.appendChild(links);
   };
 
@@ -160,12 +168,12 @@
   };
 
   /* MATCH */
-  var GENDER = { male: "♂️ Male", female: "♀️ Female", nonbinary: "⚧️ Non-binary", femboy: "🎀 Femboy", transwoman: "🏳️‍⚧️ Trans woman", transman: "🏳️‍⚧️ Trans man", other: "✨ Other" };
+  var GENDER = { male: "Male", female: "Female", nonbinary: "Non-binary", femboy: "Femboy", transwoman: "Trans woman", transman: "Trans man", other: "Other" };
   var ORIENT = { straight: "Straight", gay: "Gay", lesbian: "Lesbian", bisexual: "Bisexual", pansexual: "Pansexual", asexual: "Asexual", other: "Other" };
   function idTags(u) {
     var f = el("div", "id-tags");
     if (u.gender && GENDER[u.gender]) { f.appendChild(el("span", "id-tag", GENDER[u.gender])); }
-    if (u.orientation && ORIENT[u.orientation]) { f.appendChild(el("span", "id-tag", "💞 " + ORIENT[u.orientation])); }
+    if (u.orientation && ORIENT[u.orientation]) { f.appendChild(el("span", "id-tag", ORIENT[u.orientation])); }
     return f;
   }
   P.match = function (me) {
@@ -176,7 +184,7 @@
     var F = { gender: [], orientation: [], online: false, photo: false };
     try { var saved = JSON.parse(localStorage.getItem("nobsek-match-filters") || "null"); if (saved) { F = Object.assign(F, saved); } } catch (e) { /* ignore */ }
     var fbox = el("div", "panel filters"); w.appendChild(fbox);
-    var ftop = el("div", "filters-top"); var ftog = el("button", "btn", "⚙️ Filters"); ftog.type = "button"; ftog.setAttribute("aria-expanded", "false"); var fsum = el("span", "muted", ""); ftop.appendChild(ftog); ftop.appendChild(fsum); fbox.appendChild(ftop);
+    var ftop = el("div", "filters-top"); var ftog = el("button", "btn", "Filters"); ftog.type = "button"; ftog.setAttribute("aria-expanded", "false"); var fsum = el("span", "muted", ""); ftop.appendChild(ftog); ftop.appendChild(fsum); fbox.appendChild(ftop);
     var fbody = el("div", "filters-body"); fbody.hidden = true; fbox.appendChild(fbody);
     ftog.addEventListener("click", function () { fbody.hidden = !fbody.hidden; ftog.setAttribute("aria-expanded", String(!fbody.hidden)); });
     function summary() { var n = F.gender.length + F.orientation.length + (F.online ? 1 : 0) + (F.photo ? 1 : 0); fsum.textContent = n ? n + " filter" + (n > 1 ? "s" : "") + " on" : "Everyone"; }
@@ -188,7 +196,7 @@
     }
     chips("Gender", GENDER, "gender"); chips("Orientation", ORIENT, "orientation");
     fbody.appendChild(el("p", "label", "More")); var more = el("div", "chips"); fbody.appendChild(more);
-    [["online", "🟢 Online now"], ["photo", "📸 Has a picture and description"]].forEach(function (x) { var b = el("button", "chip", x[1]); b.type = "button"; b.setAttribute("aria-pressed", String(!!F[x[0]]));
+    [["online", "Online now"], ["photo", "Has a picture and description"]].forEach(function (x) { var b = el("button", "chip", x[1]); b.type = "button"; b.setAttribute("aria-pressed", String(!!F[x[0]]));
       b.addEventListener("click", function () { F[x[0]] = !F[x[0]]; b.setAttribute("aria-pressed", String(F[x[0]])); changed(); }); more.appendChild(b); });
     var clr = el("button", "btn small", "Clear filters"); clr.type = "button"; clr.style.marginTop = "14px"; fbody.appendChild(clr);
     clr.addEventListener("click", function () { F = { gender: [], orientation: [], online: false, photo: false }; $$(".chip", fbody).forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); changed(); });
@@ -211,7 +219,7 @@
     }
     function empty() {
       cur = null; stage.textContent = ""; btns.hidden = true;
-      var n = el("div", "notice"); n.appendChild(el("h3", "", (F.gender.length || F.orientation.length || F.online || F.photo) ? "Nobody left with these filters 👀" : "You've seen everyone 👀")); n.appendChild(el("p", "", "Come back later for new people, or look again at the ones you refused."));
+      var n = el("div", "notice"); n.appendChild(el("h3", "", (F.gender.length || F.orientation.length || F.online || F.photo) ? "Nobody left with these filters" : "You've seen everyone")); n.appendChild(el("p", "", "Come back later for new people, or look again at the ones you refused."));
       var again = el("button", "btn", "See refused profiles again"); again.type = "button";
       again.addEventListener("click", function () { api.matchReset().then(next, function (x) { N.toast(x.message); }); });
       n.appendChild(again); stage.appendChild(n);
@@ -258,7 +266,7 @@
     }
     function celebrate(u) {
       var d = el("dialog", "match-box");
-      d.appendChild(el("p", "match-title", "💘 It's a match!"));
+      d.appendChild(el("p", "match-title", "It's a match!"));
       var pair = el("div", "match-pair"); pair.appendChild(N.avatar(me, "big")); pair.appendChild(N.avatar(u, "big")); d.appendChild(pair);
       d.appendChild(el("p", "", "You and " + u.username + " like each other."));
       var row = el("div", "actions-row"); row.style.justifyContent = "center";
@@ -270,7 +278,7 @@
     yes.addEventListener("click", function () { decide(true); });
     document.addEventListener("keydown", function (e) { if (document.querySelector("dialog[open]") || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { return; } if (e.key === "ArrowLeft") { decide(false); } if (e.key === "ArrowRight") { decide(true); } });
     if (!me.avatar || !me.gender) {
-      var tip = el("div", "notice"); tip.style.marginBottom = "16px"; tip.appendChild(el("p", "", "📸 Add a photo, your gender and your orientation so people know who you are."));
+      var tip = el("div", "notice"); tip.style.marginBottom = "16px"; tip.appendChild(el("p", "", "Add a photo, your gender and your orientation so people know who you are."));
       var go = el("a", "btn small primary", "Edit my profile"); go.href = "player.html?name=" + encodeURIComponent(me.username); tip.appendChild(go); w.insertBefore(tip, stage);
     }
     next(); drawMatches();
@@ -301,7 +309,7 @@
         var heart = el("button", "heart-btn" + (u.liked ? " on" : ""), (u.liked ? "❤️ " : "🤍 ") + u.likes); heart.type = "button";
         if (u.self || !me || !api.like) { heart.disabled = true; heart.title = u.self ? "Likes on your profile" : "Sign in to like"; }
         else { heart.title = u.liked ? "Remove your like" : "Like this profile";
-          heart.addEventListener("click", function () { heart.disabled = true; api.like(u.username, !u.liked).then(function (r) { u.liked = r.liked; u.likes = r.likes; heart.textContent = (r.liked ? "❤️ " : "🤍 ") + r.likes; heart.classList.toggle("on", r.liked); heart.disabled = false; if (r.matched) { N.toast("💘 It's a match with " + u.username + "!"); } }, function (x) { heart.disabled = false; N.toast(x.message); }); }); }
+          heart.addEventListener("click", function () { heart.disabled = true; api.like(u.username, !u.liked).then(function (r) { u.liked = r.liked; u.likes = r.likes; heart.textContent = (r.liked ? "❤️ " : "🤍 ") + r.likes; heart.classList.toggle("on", r.liked); heart.disabled = false; if (r.matched) { N.toast("It's a match with " + u.username + "!"); } }, function (x) { heart.disabled = false; N.toast(x.message); }); }); }
         card.appendChild(heart);
       }
       var kv = el("dl", "kv"); [["Joined", new Date(u.joined).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })], ["Last seen", u.online ? "Online now" : N.ago(u.last)]].forEach(function (x) { kv.appendChild(el("dt", "", x[0])); kv.appendChild(el("dd", "", x[1])); }); card.appendChild(kv);
@@ -322,7 +330,7 @@
           if (me.vip || (u.perks && u.perks.banner)) {
             var brow = el("div", "actions-row"); bb.appendChild(brow);
             var bfile = el("input"); bfile.type = "file"; bfile.accept = "image/jpeg,image/png,image/webp"; bfile.hidden = true; brow.appendChild(bfile);
-            var bup = el("button", "btn", "🖼️ Upload a banner"); bup.type = "button"; bup.addEventListener("click", function () { bfile.click(); }); brow.appendChild(bup);
+            var bup = el("button", "btn", "Upload a banner"); bup.type = "button"; bup.addEventListener("click", function () { bfile.click(); }); brow.appendChild(bup);
             if (u.banner) { var brm = el("button", "btn", "Remove banner"); brm.type = "button"; brm.addEventListener("click", function () { if (!confirm("Remove your banner?")) { return; } api.removeBanner().then(function () { N.toast("Banner removed"); show(); }, function (x) { N.toast(x.message); }); }); brow.appendChild(brm); }
             bfile.addEventListener("change", function () {
               var f = bfile.files && bfile.files[0]; bfile.value = ""; if (!f) { return; }
@@ -333,7 +341,7 @@
                 cv.getContext("2d").drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh); URL.revokeObjectURL(url);
                 var data = cv.toDataURL("image/jpeg", 0.82); if (data.length > 660000) { data = cv.toDataURL("image/jpeg", 0.6); }
                 bup.disabled = true; bup.textContent = "Uploading...";
-                api.setBanner(data).then(function () { N.toast("Banner updated"); show(); }, function (x) { N.toast(x.message); bup.disabled = false; bup.textContent = "🖼️ Upload a banner"; });
+                api.setBanner(data).then(function () { N.toast("Banner updated"); show(); }, function (x) { N.toast(x.message); bup.disabled = false; bup.textContent = "Upload a banner"; });
               };
               img.onerror = function () { URL.revokeObjectURL(url); N.toast("That picture could not be opened."); };
               img.src = url;
@@ -350,7 +358,7 @@
             api.setRoblox(n).then(function () { N.toast("Roblox picture added"); show(); }, function (x) { N.toast(x.message); rgo.disabled = false; rgo.textContent = "Use my Roblox picture"; }); });
           var row2 = el("div", "actions-row"); ph.appendChild(row2);
           var file = el("input"); file.type = "file"; file.accept = "image/jpeg,image/png,image/webp"; file.hidden = true; row2.appendChild(file);
-          var up = el("button", "btn", "📷 Upload my own picture"); up.type = "button"; up.addEventListener("click", function () { file.click(); }); row2.appendChild(up);
+          var up = el("button", "btn", "Upload my own picture"); up.type = "button"; up.addEventListener("click", function () { file.click(); }); row2.appendChild(up);
           if (u.avatar) { var rmv = el("button", "btn", "Remove picture"); rmv.type = "button"; rmv.addEventListener("click", function () { if (!confirm("Remove your profile picture?")) { return; } api.removePhoto().then(function () { N.toast("Picture removed"); show(); }, function (x) { N.toast(x.message); }); }); row2.appendChild(rmv); }
           file.addEventListener("change", function () {
             var f = file.files && file.files[0]; file.value = ""; if (!f) { return; }
@@ -361,7 +369,7 @@
               cv.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, out, out); URL.revokeObjectURL(url);
               var data = cv.toDataURL("image/jpeg", 0.85); if (data.length > 370000) { data = cv.toDataURL("image/jpeg", 0.6); }
               up.disabled = true; up.textContent = "Uploading...";
-              api.setPhoto(data).then(function () { N.toast("Picture updated"); show(); }, function (x) { N.toast(x.message); up.disabled = false; up.textContent = "📷 Upload my own picture"; });
+              api.setPhoto(data).then(function () { N.toast("Picture updated"); show(); }, function (x) { N.toast(x.message); up.disabled = false; up.textContent = "Upload my own picture"; });
             };
             img.onerror = function () { URL.revokeObjectURL(url); N.toast("That picture could not be opened."); };
             img.src = url;
@@ -620,7 +628,7 @@
     var w = section(); head(w, "Play", "Choose a server", "Pick a server to enter the game. Press Esc in the game to leave.");
     var ws = (window.NOBSEK && window.NOBSEK.ws) || "";
     var avatarApi = (window.NOBSEK && window.NOBSEK.avatarApi) || "";
-    var TAG = { hangout: "🏠 Hangout", chill: "🍹 Chill", roleplay: "🎭 Roleplay", party: "🎉 Party", english: "🇬🇧 English", french: "🇫🇷 Français", spanish: "🇪🇸 Español" };
+    var TAG = { hangout: "Hangout", chill: "Chill", roleplay: "Roleplay", party: "Party", english: "English", french: "Français", spanish: "Español" };
     function gameLink(server) {
       var q = [], url = ws;
       if (url && server && server !== "main") { url += (url.indexOf("?") >= 0 ? "&" : "?") + "server=" + server; }
@@ -650,9 +658,9 @@
     function hostBox(d) {
       host.textContent = "";
       if (!me) { return; }
-      if (!d.canHost) { var v = el("p", "hint srv-vip-hint"); v.appendChild(document.createTextNode("⭐ VIPs can host their own server. ")); var a = el("a", "", "Become VIP"); a.href = "vip.html"; v.appendChild(a); host.appendChild(v); return; }
-      if (d.mine) { var m = el("p", "hint srv-vip-hint", "⭐ Your server is open. It closes when you leave it."); host.appendChild(m); return; }
-      var box = el("details", "panel srv-create"); var sm = el("summary", "", "⭐ Host my own server"); box.appendChild(sm);
+      if (!d.canHost) { var v = el("p", "hint srv-vip-hint"); v.appendChild(document.createTextNode("VIPs can host their own server. ")); var a = el("a", "", "Become VIP"); a.href = "vip.html"; v.appendChild(a); host.appendChild(v); return; }
+      if (d.mine) { var m = el("p", "hint srv-vip-hint", "Your server is open. It closes when you leave it."); host.appendChild(m); return; }
+      var box = el("details", "panel srv-create"); var sm = el("summary", "", "Host my own server"); box.appendChild(sm);
       var f = el("form"); box.appendChild(f);
       f.appendChild(el("label", "label", "Name")); var nm = el("input", "input"); nm.maxLength = 40; nm.placeholder = me.username + "'s server"; f.appendChild(nm);
       var row = el("div", "srv-create-row"); f.appendChild(row);
@@ -671,8 +679,8 @@
     function row(s, isMain) {
       var r = el("div", "srv-row" + (isMain ? " main" : " vip"));
       var info = el("div", "srv-info"); var t = el("div", "srv-title");
-      t.appendChild(el("strong", "", isMain ? "🌍 Main server" : s.name));
-      if (!isMain) { t.appendChild(el("span", "badge vip", "VIP")); if (s.private) { t.appendChild(el("span", "badge", "🔒 friends")); } if (s.tag && TAG[s.tag]) { t.appendChild(el("span", "srv-tag", TAG[s.tag])); } }
+      t.appendChild(el("strong", "", isMain ? "Main server" : s.name));
+      if (!isMain) { t.appendChild(el("span", "badge vip", "VIP")); if (s.private) { t.appendChild(el("span", "badge", "friends only")); } if (s.tag && TAG[s.tag]) { t.appendChild(el("span", "srv-tag", TAG[s.tag])); } }
       info.appendChild(t);
       if (!isMain) { var h = el("p", "srv-host"); h.appendChild(document.createTextNode("hosted by ")); var a = el("a", "", s.host); a.href = "player.html?name=" + encodeURIComponent(s.host); a.style.color = "hsl(" + (s.hostHue == null ? 260 : s.hostHue) + " 80% 75%)"; h.appendChild(a); info.appendChild(h); }
       else { info.appendChild(el("p", "srv-host", "Always open, no limit")); }
@@ -691,7 +699,7 @@
       var best = d.servers.filter(function (s) { return s.count < s.max && !s.private; }).sort(function (a, b) { return b.count - a.count; })[0];
       var target = best && best.count > d.main.count ? best : null;
       var qt = el("div"); qt.appendChild(el("h3", "", "Quick join")); qt.appendChild(el("p", "muted", target ? target.name + ": the busiest server right now" : "Main server: " + d.main.count + " playing")); quick.appendChild(qt);
-      var qp = el("a", "btn primary big", "▶️ Play"); qp.href = gameLink(target ? target.id : "main"); quick.appendChild(qp);
+      var qp = el("a", "btn primary big", "Play"); qp.href = gameLink(target ? target.id : "main"); quick.appendChild(qp);
       hostBox(d);
       tags.textContent = "";
       var used = {}; d.servers.forEach(function (s) { if (s.tag) { used[s.tag] = (used[s.tag] || 0) + 1; } });
