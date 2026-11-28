@@ -172,6 +172,27 @@
     var w = section("narrow"); head(w, "Match", "Meet someone", "Accept or refuse. When you both accept, it's a match.");
     if (!me) { signedOutNotice(w, "Sign in to see profiles and match."); return; }
     if (!api.matchNext) { var n0 = el("div", "notice"); n0.appendChild(el("p", "", "Match works when the server is connected.")); w.appendChild(n0); return; }
+    /* filters, remembered in this browser */
+    var F = { gender: [], orientation: [], online: false, photo: false };
+    try { var saved = JSON.parse(localStorage.getItem("nobsek-match-filters") || "null"); if (saved) { F = Object.assign(F, saved); } } catch (e) { /* ignore */ }
+    var fbox = el("div", "panel filters"); w.appendChild(fbox);
+    var ftop = el("div", "filters-top"); var ftog = el("button", "btn", "⚙️ Filters"); ftog.type = "button"; ftog.setAttribute("aria-expanded", "false"); var fsum = el("span", "muted", ""); ftop.appendChild(ftog); ftop.appendChild(fsum); fbox.appendChild(ftop);
+    var fbody = el("div", "filters-body"); fbody.hidden = true; fbox.appendChild(fbody);
+    ftog.addEventListener("click", function () { fbody.hidden = !fbody.hidden; ftog.setAttribute("aria-expanded", String(!fbody.hidden)); });
+    function summary() { var n = F.gender.length + F.orientation.length + (F.online ? 1 : 0) + (F.photo ? 1 : 0); fsum.textContent = n ? n + " filter" + (n > 1 ? "s" : "") + " on" : "Everyone"; }
+    function changed() { try { localStorage.setItem("nobsek-match-filters", JSON.stringify(F)); } catch (e) { /* ignore */ } summary(); next(); }
+    function chips(title, map, key) {
+      fbody.appendChild(el("p", "label", title)); var row = el("div", "chips"); fbody.appendChild(row);
+      Object.keys(map).forEach(function (k) { var b = el("button", "chip", map[k]); b.type = "button"; b.setAttribute("aria-pressed", String(F[key].indexOf(k) >= 0));
+        b.addEventListener("click", function () { var i = F[key].indexOf(k); if (i >= 0) { F[key].splice(i, 1); } else { F[key].push(k); } b.setAttribute("aria-pressed", String(i < 0)); changed(); }); row.appendChild(b); });
+    }
+    chips("Gender", GENDER, "gender"); chips("Orientation", ORIENT, "orientation");
+    fbody.appendChild(el("p", "label", "More")); var more = el("div", "chips"); fbody.appendChild(more);
+    [["online", "🟢 Online now"], ["photo", "📸 Has a picture and description"]].forEach(function (x) { var b = el("button", "chip", x[1]); b.type = "button"; b.setAttribute("aria-pressed", String(!!F[x[0]]));
+      b.addEventListener("click", function () { F[x[0]] = !F[x[0]]; b.setAttribute("aria-pressed", String(F[x[0]])); changed(); }); more.appendChild(b); });
+    var clr = el("button", "btn small", "Clear filters"); clr.type = "button"; clr.style.marginTop = "14px"; fbody.appendChild(clr);
+    clr.addEventListener("click", function () { F = { gender: [], orientation: [], online: false, photo: false }; $$(".chip", fbody).forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); changed(); });
+    summary();
     var stage = el("div", "swipe-stage"); w.appendChild(stage);
     var btns = el("div", "swipe-btns"); w.appendChild(btns);
     var no = el("button", "swipe-btn no", "✕"); no.type = "button"; no.setAttribute("aria-label", "Refuse"); no.title = "Refuse (left arrow)";
@@ -190,22 +211,24 @@
     }
     function empty() {
       cur = null; stage.textContent = ""; btns.hidden = true;
-      var n = el("div", "notice"); n.appendChild(el("h3", "", "You've seen everyone 👀")); n.appendChild(el("p", "", "Come back later for new people, or look again at the ones you refused."));
+      var n = el("div", "notice"); n.appendChild(el("h3", "", (F.gender.length || F.orientation.length || F.online || F.photo) ? "Nobody left with these filters 👀" : "You've seen everyone 👀")); n.appendChild(el("p", "", "Come back later for new people, or look again at the ones you refused."));
       var again = el("button", "btn", "See refused profiles again"); again.type = "button";
       again.addEventListener("click", function () { api.matchReset().then(next, function (x) { N.toast(x.message); }); });
       n.appendChild(again); stage.appendChild(n);
     }
     function card(u) {
-      var c = el("div", "swipe-card");
-      var pic = el("div", "swipe-pic"); pic.style.setProperty("--h", u.hue == null ? 260 : u.hue);
+      var c = el("div", "swipe-card"), h = u.hue == null ? 260 : u.hue; c.style.setProperty("--h", h);
+      c.appendChild(el("div", "swipe-banner" + (u.perks && u.perks.banner ? " vip" : "")));
+      var pic = el("div", "swipe-pic");
       if (u.avatar) { var img = el("img"); img.alt = ""; img.referrerPolicy = "no-referrer"; img.src = u.avatar; img.draggable = false; img.onerror = function () { img.remove(); pic.textContent = u.username.charAt(0).toUpperCase(); }; pic.appendChild(img); }
       else { pic.textContent = u.username.charAt(0).toUpperCase(); }
       c.appendChild(pic);
       c.appendChild(el("span", "stamp like", "LIKE")); c.appendChild(el("span", "stamp nope", "NOPE"));
       var info = el("div", "swipe-info");
-      var nm = el("div", "nm"); var a = el("a", "", u.username); a.href = "player.html?name=" + encodeURIComponent(u.username); nm.appendChild(a); nm.appendChild(N.badges(u));
-      if (u.online) { nm.appendChild(el("span", "online-dot", "online")); }
-      info.appendChild(nm); info.appendChild(idTags(u));
+      var nm = el("div", "nm"); var a = el("a", "", u.username); a.href = "player.html?name=" + encodeURIComponent(u.username);
+      if (u.vip || (u.perks && u.perks.color)) { a.className = "name-glow"; } nm.appendChild(a); nm.appendChild(N.badges(u));
+      if (u.online) { nm.appendChild(el("span", "online-dot", "")); nm.lastChild.title = "Online now"; }
+      info.appendChild(nm); info.appendChild(el("p", "seen", u.online ? "Online now" : "Seen " + N.ago(u.last))); info.appendChild(idTags(u));
       info.appendChild(el("p", "bio", u.bio || "No description yet."));
       c.appendChild(info);
       /* drag to swipe */
@@ -217,7 +240,7 @@
       return c;
     }
     function next() {
-      api.matchNext().then(function (u) {
+      api.matchNext(F).then(function (u) {
         if (!u) { empty(); return; }
         cur = u; stage.textContent = ""; btns.hidden = false; stage.appendChild(card(u));
       }, function (x) { stage.textContent = ""; var n = el("div", "notice"); n.appendChild(el("p", "", x.message)); stage.appendChild(n); });

@@ -34,7 +34,7 @@
     setPhoto: function (dataUrl) { return call("POST", "/api/profile/photo", { image: dataUrl }); },
     setRoblox: function (name) { return call("POST", "/api/profile/roblox", { username: name }); },
     removePhoto: function () { return call("POST", "/api/profile/photo/remove", {}); },
-    matchNext: function () { return call("GET", "/api/match/next"); },
+    matchNext: function (f) { f = f || {}; return call("GET", "/api/match/next?gender=" + enc((f.gender || []).join(",")) + "&orientation=" + enc((f.orientation || []).join(",")) + "&online=" + (f.online ? 1 : 0) + "&photo=" + (f.photo ? 1 : 0)); },
     swipe: function (name, like) { return call("POST", "/api/match/swipe", { name: name, like: !!like }); },
     matches: function () { return call("GET", "/api/match/list"); },
     matchReset: function () { return call("POST", "/api/match/reset", {}); },

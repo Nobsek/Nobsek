@@ -71,7 +71,8 @@
     if (api && api.demo) { var demo = el("span", "pill soft demo-tag", "DEMO"); demo.title = "Demo mode: accounts stay in this browser until the server is connected"; brand.appendChild(demo); }
     bar.appendChild(brand);
     var nav = el("nav"); nav.setAttribute("aria-label", "More");
-    NAV.forEach(function (n) { var a = el("a", "", n[1]); a.href = n[0]; if (n[2] === page) { a.setAttribute("aria-current", "page"); } nav.appendChild(a); });
+    var EMO = { play: "▶️", match: "💘", messages: "💬", players: "🔍", vip: "⭐", updates: "📰", faq: "❓" };
+    NAV.forEach(function (n) { var a = el("a", "pill-" + n[2]); if (EMO[n[2]]) { a.appendChild(el("span", "emo", EMO[n[2]])); } a.appendChild(document.createTextNode(n[1])); a.href = n[0]; if (n[2] === page) { a.setAttribute("aria-current", "page"); } nav.appendChild(a); });
     bar.appendChild(nav);
 
     var acct = el("div", "acct");
