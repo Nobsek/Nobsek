@@ -1,4 +1,4 @@
-/* The shell shared by every page: news band, header, account menu, dock, footer, 18+ window, toast.
+/* The shell shared by every page: news band, header, account menu, footer, 18+ window, toast.
    Also the small helpers the pages use (window.N). */
 (function () {
   "use strict";
@@ -53,15 +53,7 @@
   }
   window.N = { $: $, $$: $$, el: el, ago: ago, avatar: avatar, fillAvatar: fillAvatar, badges: badges, toast: toast, go: go, copy: copy, cfg: cfg, remember: remember, me: null };
 
-  /* the dock: four places */
-  var DOCK = [["index.html", "Home", "home"], ["messages.html", "Messages", "messages"], ["players.html", "Players", "players"], ["vip.html", "VIP", "vip"]];
   var NAV = [["play.html", "Play", "play"], ["messages.html", "Messages", "messages"], ["players.html", "Players", "players"], ["vip.html", "VIP", "vip"], ["updates.html", "Updates", "updates"], ["faq.html", "FAQ", "faq"]];
-  var ICONS = {
-    home: '<path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
-    messages: '<path d="M4 5h16v11H9l-5 4z"/>',
-    players: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6"/><path d="M16 5a3.5 3.5 0 010 7M18 14c2.5.6 3.5 2.6 3.5 6"/>',
-    vip: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
-  };
 
   function build(me) {
     N.me = me;
@@ -119,19 +111,6 @@
     [["updates.html", "Updates"], ["faq.html", "FAQ"], ["rules.html", "Rules"], ["terms.html", "Terms"]].forEach(function (l) { var a = el("a", "", l[1]); a.href = l[0]; fn.appendChild(a); });
     if (cfg.links.discord) { var d = el("a", "", "Discord"); d.href = cfg.links.discord; d.target = "_blank"; d.rel = "noopener"; fn.appendChild(d); }
     fw.appendChild(fn); foot.appendChild(fw); document.body.appendChild(foot);
-
-    /* dock */
-    var dock = el("nav", "dock"); dock.id = "dock"; dock.setAttribute("aria-label", "Main");
-    DOCK.forEach(function (d, i) {
-      var a = el("a"); a.href = d[0]; a.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[d[2]] + "</svg>"); a.appendChild(el("span", "", d[1]));
-      if (d[2] === page || (d[2] === "players" && (page === "player" || page === "friends"))) { a.className = "on"; a.setAttribute("aria-current", "page"); }
-      dock.appendChild(a);
-    });
-    var handle = el("button", "dock-handle"); handle.type = "button"; handle.setAttribute("aria-label", "Show or hide the dock (H)");
-    handle.innerHTML = '<svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l7 6 7-6"/></svg>';
-    function setDock(v) { dock.classList.toggle("off", !v); handle.classList.toggle("up", !v); remember("nobsek-dock", v ? "1" : "0"); }
-    handle.addEventListener("click", function () { setDock(dock.classList.contains("off")); });
-    document.body.appendChild(dock);
 
     /* 18+ window */
     if (cfg.ageGate !== false && remember("nobsek-18") !== "1") {
