@@ -108,8 +108,16 @@
   /* MESSAGES */
   P.messages = function (me) {
     var w = section();
-    head(w, "Messages", "Chat rooms", "Talk with other players. Be kind: the rules apply here too.");
+    head(w, "Messages", "Messages", "Chat rooms and private messages. Be kind: the rules apply here too.");
     if (!me) { signedOutNotice(w, "Sign in to read and write messages."); return; }
+    if (api.dms) {
+      var dmMode = !!(qs("dm") || qs("tab") === "dm");
+      var seg = el("div", "seg msg-tabs"); [["rooms", "Chat rooms"], ["dm", "Direct messages" + (me.unreadDms ? " (" + me.unreadDms + ")" : "")]].forEach(function (x) {
+        var b = el("button", "", x[1]); b.type = "button"; b.setAttribute("aria-selected", String((x[0] === "dm") === dmMode));
+        b.addEventListener("click", function () { location.href = "messages.html" + (x[0] === "dm" ? "?tab=dm" : ""); }); seg.appendChild(b);
+      }); w.appendChild(seg);
+      if (dmMode) { dmView(w, me); return; }
+    }
     var chat = el("div", "chat"); w.appendChild(chat);
     var rooms = el("div", "rooms"); var pane = el("div", "pane"); chat.appendChild(rooms); chat.appendChild(pane);
     var ph = el("div", "pane-head"); var title = el("span", "", ""); ph.appendChild(title); pane.appendChild(ph);
@@ -136,6 +144,58 @@
     form.addEventListener("submit", function (e) { e.preventDefault(); var t = inp.value; if (!t.trim() || send.disabled) { return; } send.disabled = true; api.send(room, t).then(function () { inp.value = ""; send.disabled = false; inp.focus(); load(true); }, function (x) { send.disabled = false; N.toast(x.message); }); });
     setInterval(function () { if (!document.hidden && !form.hidden) { load(false); } }, 8000);
   };
+
+  /* DIRECT MESSAGES */
+  function dmView(w, me) {
+    var box = el("div", "chat dm"); w.appendChild(box);
+    var list = el("div", "rooms dm-list"); var pane = el("div", "pane"); box.appendChild(list); box.appendChild(pane);
+    var who = qs("dm") || "", timer = null;
+    /* start a conversation with anyone */
+    var start = el("form", "dm-start"); var si = el("input", "input"); si.placeholder = "Message a player..."; si.setAttribute("aria-label", "Username to message"); si.maxLength = 20; start.appendChild(si); list.appendChild(start);
+    start.addEventListener("submit", function (e) { e.preventDefault(); var n = si.value.trim(); if (n) { open(n); si.value = ""; } });
+    var convs = el("div"); list.appendChild(convs);
+    function drawList() {
+      return api.dms().then(function (cs) {
+        convs.textContent = "";
+        if (!cs.length) { convs.appendChild(el("p", "muted dm-empty", "No conversation yet. Open a profile and press Message, or type a username above.")); }
+        cs.forEach(function (c) {
+          var b = el("button", "room dm-conv" + (c.user.username.toLowerCase() === who.toLowerCase() ? " on" : "")); b.type = "button";
+          var av = N.avatar(c.user); if (c.user.online) { av.appendChild(el("span", "dot on")); } b.appendChild(av);
+          var t = el("span", "dm-conv-text"); var top = el("span", "dm-conv-top"); top.appendChild(el("strong", "", c.user.username)); if (c.unread) { top.appendChild(el("span", "count", String(c.unread))); } t.appendChild(top);
+          t.appendChild(el("small", "", (c.mine ? "You: " : "") + c.last)); b.appendChild(t);
+          b.addEventListener("click", function () { open(c.user.username); }); convs.appendChild(b);
+        });
+      }, function (e) { convs.textContent = ""; convs.appendChild(el("p", "muted", e.message)); });
+    }
+    function open(name) {
+      who = name; try { history.replaceState(null, "", "?dm=" + encodeURIComponent(name)); } catch (e) { /* ignore */ }
+      box.classList.add("open"); pane.textContent = ""; pane.appendChild(el("p", "muted dm-empty", "Loading..."));
+      load(true).then(drawList);
+    }
+    function load(toBottom) {
+      if (!who) { return Promise.resolve(); }
+      var asked = who;
+      return api.dmThread(who).then(function (d) {
+        if (asked !== who) { return; }
+        var log = $(".log", pane), keep = log ? log.scrollTop : 0, atBottom = toBottom || !log || log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+        pane.textContent = "";
+        var ph = el("div", "pane-head dm-head"); var back = el("button", "btn small dm-back", "‹"); back.type = "button"; back.setAttribute("aria-label", "Back to conversations"); back.addEventListener("click", function () { box.classList.remove("open"); }); ph.appendChild(back);
+        var a = el("a", "", d.user.username); a.href = "player.html?name=" + encodeURIComponent(d.user.username); ph.appendChild(N.avatar(d.user)); ph.appendChild(a); ph.appendChild(N.badges(d.user)); if (d.user.online) { ph.appendChild(el("span", "online-dot", "")); }
+        pane.appendChild(ph);
+        log = el("div", "log"); pane.appendChild(log);
+        if (!d.messages.length) { log.appendChild(el("div", "empty", "Say hi to " + d.user.username + "!")); }
+        d.messages.forEach(function (m) { var b = el("div", "bubble" + (m.mine ? " mine" : "")); b.appendChild(el("p", "", m.text)); b.appendChild(el("time", "", N.ago(m.at))); log.appendChild(b); });
+        log.scrollTop = atBottom ? log.scrollHeight : keep;
+        var f = el("form", "compose"); var inp = el("input", "input"); inp.placeholder = "Write a message"; inp.maxLength = 1000; inp.setAttribute("aria-label", "Message"); f.appendChild(inp);
+        var send = el("button", "btn primary", "Send"); send.type = "submit"; f.appendChild(send); pane.appendChild(f);
+        f.addEventListener("submit", function (e) { e.preventDefault(); var t = inp.value; if (!t.trim() || send.disabled) { return; } send.disabled = true;
+          api.dmSend(d.user.username, t).then(function () { load(true).then(function () { var i2 = $(".compose .input", pane); if (i2) { i2.focus(); } }); drawList(); }, function (x) { send.disabled = false; N.toast(x.message); }); });
+        if (matchMedia("(hover: hover)").matches) { inp.focus(); }
+      }, function (e) { pane.textContent = ""; pane.appendChild(el("p", "muted dm-empty", e.message)); });
+    }
+    if (who) { open(who); } else { pane.appendChild(el("p", "muted dm-empty", "Pick a conversation.")); drawList(); }
+    timer = setInterval(function () { if (document.hidden) { return; } drawList(); if (who && !($(".compose .input", pane) && $(".compose .input", pane).value)) { load(false); } }, 8000);
+  }
 
   /* FRIENDS */
   P.friends = function (me) {
@@ -391,6 +451,7 @@
       } else if (me) {
         var fb = el("button", "btn primary", u.friend ? "Friends ✓" : u.pending ? "Request sent" : "Add friend"); fb.type = "button"; fb.disabled = u.friend || u.pending;
         fb.addEventListener("click", function () { api.addFriend(u.username).then(function (r) { fb.textContent = r === "accepted" ? "Friends ✓" : "Request sent"; fb.disabled = true; }, function (x) { N.toast(x.message); }); }); act.appendChild(fb);
+        if (api.dms) { var dmb = el("a", "btn", "Message"); dmb.href = "messages.html?dm=" + encodeURIComponent(u.username); act.appendChild(dmb); }
         if (api.report) { act.appendChild(button("Report", "", function () { reportDialog(u.username, { name: u.username }); })); }
         if (u.staff) {
           modButtons(act, { username: u.username, role: u.role, banned: u.staff.banned }, me, show, "");

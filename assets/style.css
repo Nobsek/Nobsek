@@ -553,3 +553,27 @@ a.friends-head:hover { color: #c4b5fd; }
 .edit-form { margin-top: 24px; }
 .edit-form .label { margin-top: 16px; }
 .edit-form .chips { margin-top: 8px; }
+
+/* direct messages (2026-11-29) */
+.msg-tabs { max-width: 360px; margin-top: 22px; }
+.top nav a .count { margin-left: 2px; }
+.dm .dm-list { display: flex; flex-direction: column; gap: 6px; }
+.dm-start { margin-bottom: 6px; }
+.dm-start .input { width: 100%; }
+.dm-conv { display: flex !important; align-items: center; gap: 10px; text-align: left; }
+.dm-conv .avatar { width: 38px; height: 38px; font-size: 15px; position: relative; }
+.dm-conv-text { display: grid; min-width: 0; flex: 1; }
+.dm-conv-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.dm-conv small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-empty { padding: 18px; margin: 0; }
+.dm-head { display: flex; align-items: center; justify-content: flex-start !important; gap: 10px; }
+.dm-head .avatar { width: 32px; height: 32px; font-size: 13px; }
+.dm-head a { font-weight: 700; text-decoration: none; }
+.dm-back { display: none; }
+.dm .log { display: flex; flex-direction: column; gap: 8px; }
+.bubble { align-self: flex-start; max-width: 78%; padding: 8px 12px 6px; border-radius: 16px 16px 16px 4px; background: var(--raised); }
+.bubble.mine { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: var(--grad); color: #fff; }
+.bubble p { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.bubble time { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+.bubble.mine time { color: rgba(255, 255, 255, 0.75); text-align: right; }
+@media (max-width: 760px) { .dm.open .dm-list { display: none; } .dm:not(.open) .pane { display: none; } .dm-back { display: inline-flex; } }
