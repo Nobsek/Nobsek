@@ -58,6 +58,8 @@
     wallet: function () { return call("GET", "/api/wallet"); },
     claimDaily: function () { return call("POST", "/api/daily", {}); },
     buy: function (id) { return call("POST", "/api/buy", { id: id }); },
+    adminNotes: function () { return call("GET", "/api/admin/notes"); },
+    saveAdminNotes: function (text) { return call("POST", "/api/admin/notes", { text: text }); },
     adminUsers: function () { return call("GET", "/api/admin/users"); },
     report: function (f) { return call("POST", "/api/reports", f); },
     reports: function (status) { return call("GET", "/api/reports?status=" + enc(status || "open")); },

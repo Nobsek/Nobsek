@@ -650,6 +650,14 @@
       if (api.demo) { var b = el("button", "btn", "Demo: make me admin"); b.type = "button"; b.addEventListener("click", function () { api.makeMeAdmin().then(function () { location.reload(); }); }); n.appendChild(b); }
       w.appendChild(n); return;
     }
+    if (api.adminNotes) {
+      var nb = el("div", "admin-notes"); nb.appendChild(el("p", "label", "Notes (only admins and the owner see this)"));
+      var nt = el("textarea", "textarea"); nt.placeholder = "Ideas, things to fix..."; nt.setAttribute("aria-label", "Admin notes"); nt.maxLength = 50000; nb.appendChild(nt);
+      var nrow = el("div", "actions-row"); var ns = el("button", "btn primary", "Save notes"); ns.type = "button"; var ninfo = el("span", "hint", ""); nrow.appendChild(ns); nrow.appendChild(ninfo); nb.appendChild(nrow); w.appendChild(nb);
+      var shown = function (r) { ninfo.textContent = r.at ? "Saved " + N.ago(r.at) + " by " + r.by : ""; };
+      api.adminNotes().then(function (r) { nt.value = r.text; shown(r); }, function (x) { ninfo.textContent = x.message; });
+      ns.addEventListener("click", function () { ns.disabled = true; api.saveAdminNotes(nt.value).then(function (r) { ns.disabled = false; shown(r); N.toast("Notes saved"); }, function (x) { ns.disabled = false; N.toast(x.message); }); });
+    }
     var box = el("div", "scroll-x"); w.appendChild(box);
     function draw() {
       api.adminUsers().then(function (us) {

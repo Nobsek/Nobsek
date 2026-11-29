@@ -577,3 +577,8 @@ a.friends-head:hover { color: #c4b5fd; }
 .bubble time { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
 .bubble.mine time { color: rgba(255, 255, 255, 0.75); text-align: right; }
 @media (max-width: 760px) { .dm.open .dm-list { display: none; } .dm:not(.open) .pane { display: none; } .dm-back { display: inline-flex; } }
+
+/* admin notes (2026-11-29) */
+.admin-notes { margin: 22px 0 28px; }
+.admin-notes .textarea { width: 100%; min-height: 220px; resize: vertical; }
+.admin-notes .actions-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
