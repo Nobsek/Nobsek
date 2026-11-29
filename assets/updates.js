@@ -4,5 +4,22 @@
 window.NOBSEK_UPDATES = {
   news: "",
   next: [],
-  entries: []
+  entries: [
+    {
+      date: "2026-11-29",
+      title: "Jiggle on any accessory",
+      blurb: "Any accessory can now move: tails sway, ears bounce, each one on its own.",
+      new: [
+        "Customize has a new Accessories tab with every accessory on your character (head, neck, back, waist, legs).",
+        "Turn on Jiggle on an accessory: the game adds bones and weights to it automatically, so it moves with you.",
+        "Jiggle settings for each accessory: Stiffness, Bounce, Weight, Sway and Sway speed, with a Reset button.",
+        "Your avatar, morphs, jiggle settings and voice are saved on your account and come back when you join again.",
+        "Other players see your accessories move the same way."
+      ],
+      tweaks: [],
+      fixes: [
+        "The avatar you picked loads again by itself when you come back to the game."
+      ]
+    }
+  ]
 };
