@@ -226340,10 +226340,10 @@ P|Head|NobsekMeshes/18742591843.mesh|0.9225 1.867 1.9243|18745539161|-|0.6392 0.
 I|ears_black|Bunny ears (Black)|head|
 P|Head|NobsekMeshes/18742591843.mesh|0.9225 1.867 1.9243|12390813828|-|0.6392 0.6353 0.6471|0|Own|-0.0056 1.1618 -0.2147 0 0 -1 0 1 0 1 0 0
 I|lower|Pussy|lower|
-P|Torso|NobsekMeshes/135128335505358.mesh|0.698 0.718 0.9439|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.96 0 -1 0 0 0 -0.8333 0.5529 0 0.5529 0.8333|Roots=Lips1.L,Lips1.R,Lips2.L,Lips2.R,Lips3.L,Lips3.R,Lips4.L,Lips4.R,Aux1;Stiffness=1;Elasticity=1;Inertia=0;Damping=1;Gravity=0,0,0;Force=0,0,0;WindInfluence=0
+P|Torso|NobsekMeshes/135128335505358.mesh|0.698 0.718 0.9439|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.96 0 -1 0 0 0 0.8333 -0.5529 0 -0.5529 -0.8333|Roots=Lips1.L,Lips1.R,Lips2.L,Lips2.R,Lips3.L,Lips3.R,Lips4.L,Lips4.R,Aux1;Stiffness=1;Elasticity=1;Inertia=0;Damping=1;Gravity=0,0,0;Force=0,0,0;WindInfluence=0
 I|lower_covered|Pussy (covered)|lower|
-P|Torso|NobsekMeshes/103125581750523.mesh|0.7185 0.739 0.9645|-|-|1 1 1|0|Pants|0 -0.96 0 -1 0 0 0 -0.8333 0.5529 0 0.5529 0.8333|Roots=Lips1.L,Lips1.R,Lips2.L,Lips2.R,Lips3.L,Lips3.R,Lips4.L,Lips4.R,Aux1;Stiffness=1;Elasticity=1;Inertia=0;Damping=1;Gravity=0,0,0;Force=0,0,0;WindInfluence=0
-P|Torso|NobsekMeshes/135128335505358.mesh|0.698 0.718 0.9439|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.96 0 -1 0 0 0 -0.8333 0.5529 0 0.5529 0.8333|Roots=Lips1.L,Lips1.R,Lips2.L,Lips2.R,Lips3.L,Lips3.R,Lips4.L,Lips4.R,Aux1;Stiffness=1;Elasticity=1;Inertia=0;Damping=1;Gravity=0,0,0;Force=0,0,0;WindInfluence=0
+P|Torso|NobsekMeshes/103125581750523.mesh|0.7185 0.739 0.9645|-|-|1 1 1|0|Pants|0 -0.96 0 -1 0 0 0 0.8333 -0.5529 0 -0.5529 -0.8333|Roots=Lips1.L,Lips1.R,Lips2.L,Lips2.R,Lips3.L,Lips3.R,Lips4.L,Lips4.R,Aux1;Stiffness=1;Elasticity=1;Inertia=0;Damping=1;Gravity=0,0,0;Force=0,0,0;WindInfluence=0
+P|Torso|NobsekMeshes/135128335505358.mesh|0.698 0.718 0.9439|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.96 0 -1 0 0 0 0.8333 -0.5529 0 -0.5529 -0.8333|Roots=Lips1.L,Lips1.R,Lips2.L,Lips2.R,Lips3.L,Lips3.R,Lips4.L,Lips4.R,Aux1;Stiffness=1;Elasticity=1;Inertia=0;Damping=1;Gravity=0,0,0;Force=0,0,0;WindInfluence=0
 I|horse|Horse|lower|
 P|Torso|NobsekMeshes/118273968520530.mesh|0.9766 1.1078 3.417|18917417680|Top:117447014913751:0.5|0.9176 0.7216 0.5725|0|Own|0 -0.78 -2.02 -1 0 0 0 1 0 0 0 -1|SA=100531518705487,113262906738590,72539333451868;SAColor=0.48,0.48,0.48
 P|Torso|NobsekMeshes/18890901224.mesh|1.1618 2.2731 1.2864|-|-|0.9176 0.7216 0.5725|0|Skin|0.0095 -1.4126 -0.6257 -0.9998 -0.0032 0.0178 -0.0013 0.9944 0.1059 -0.018 0.1058 -0.9942|SA=,113262906738590,72539333451868;SAColor=1,1,1
