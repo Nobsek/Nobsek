@@ -90,6 +90,7 @@
         api.reports("open").then(function (r) { if (r.open) { rep.textContent = "Reports (" + r.open + ")"; btn.appendChild(el("span", "count", String(r.open))); } }, function () { /* the page shows the error */ });
       }
       if (me.role === "admin" || me.role === "owner") { item("Admin", "admin.html"); }
+      if (me.role === "owner") { item("Dashboard", "dashboard.html"); }
       var out = el("button", "", "Sign out"); out.type = "button";
       out.addEventListener("click", function () { api.logout().then(function () { go("index.html"); }); });
       menu.appendChild(out);

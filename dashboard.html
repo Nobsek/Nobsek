@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Dashboard - Nobsek</title>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<script src="assets/config.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* One column: tabs, headline number, curve, lists. */
+/* Single look: black and gold, whatever the system theme. */
+:root{--bg:#000;--surface:#0c0b09;--ink:#f2efe8;--muted:#918b7e;--line:#221f19;--accent:#e8a830;--on-accent:#160f00;--soft:rgba(232,168,48,.12);--danger:#ff6f61;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:680px;margin:0 auto;padding-block:20px 80px}
+main{display:flex;flex-direction:column;gap:32px;margin-top:32px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;max-width:100%}
+.btn{background:var(--accent);color:var(--on-accent);border-radius:6px;padding:8px 14px;font-weight:500}
+a{color:inherit}.link{text-decoration:none;color:var(--muted);font-size:13px}.link:hover{color:var(--ink)}
+.danger{color:var(--danger)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.grow{flex:1 1 200px}
+nav{display:flex;flex-wrap:wrap;column-gap:20px;border-bottom:1px solid var(--line)}
+nav button.paused{opacity:.65}nav button.paused[aria-selected="true"]{opacity:1}
+nav button{padding:8px 0 11px;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;font-weight:500}
+nav button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+nav small{margin-left:6px;font-size:12px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:13px;color:var(--muted);margin:0 0 4px}
+.big{font-size:clamp(56px,15vw,88px);font-weight:600;line-height:1.05;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.big sup{font-size:.36em;font-weight:500;color:var(--muted);margin-left:4px;letter-spacing:0;vertical-align:.9em}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-block:14px 10px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .8s ease}
+.facts{display:flex;gap:6px 20px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.up{color:var(--accent)}
+.stages{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:6px;padding:6px 12px;color:var(--muted);font-size:13px}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.chip b{font-weight:500;margin-left:8px;font-variant-numeric:tabular-nums}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.chart text{fill:var(--muted);font:11px Inter,system-ui,sans-serif}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;border-radius:5px;padding:4px 8px;white-space:nowrap;transform:translate(-50%,-120%)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:12px;height:2px;background:var(--accent);margin-right:6px;vertical-align:middle}
+.legend span.raw::before{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.legend span.goal::before{background:none;border-top:2px dashed var(--accent)}
+h2{font-size:13px;font-weight:600;margin:0 0 4px}
+h2 small{font-weight:400;color:var(--muted);margin-left:8px;font-size:13px}
+.group{margin-top:22px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);min-height:46px;padding-block:8px;flex-wrap:wrap}
+li .name{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left}
+.check{width:20px;height:20px;flex:none;border-radius:5px;border:1.5px solid var(--muted);display:grid;place-items:center;font-size:13px;line-height:1}
+.check:hover{border-color:var(--accent);background:var(--soft)}
+.check[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+li.done .name{color:var(--muted);text-decoration:line-through}
+.tag{font-size:12px;color:var(--muted);white-space:nowrap}
+.pin{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:2px 8px;white-space:nowrap}
+.pin[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px;margin-top:10px}
+li .panel{flex:1 1 100%;margin:0}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);flex:1 1 120px;min-width:0}
+label input,label select{color:var(--ink);font-size:14px;width:100%}
+label.inline{flex-direction:row;align-items:center;gap:8px;flex:0 0 auto;padding-block:9px}
+label.inline input{width:auto}
+.empty{color:var(--muted);padding-block:12px;margin:0}
+.note{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="wrap">
+  <p class="note"><a class="link" href="index.html">← Nobsek</a></p>
+  <nav id="tabs" role="tablist" aria-label="Projects"></nav>
+  <main id="main"><p class="empty">Loading your projects…</p></main>
+  <p class="note" id="status" role="status" hidden></p>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
+let db=null,tabs={},cur=store.get('nobsek-dash-tab')||'today',ready=false;
+const ui={settings:false,range:90,armed:null,edit:null,stage:{},drafts:{},shown:{},open:{}};
+
+/* ---------- dates & numbers ---------- */
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const fmt=s=>parse(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const nf=(n,d=1)=>n.toLocaleString('en-US',{maximumFractionDigits:d,useGrouping:false});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function num(s,min,max){const v=Number(String(s).trim().replace(',','.'));return String(s).trim()&&v>=min&&v<=max?Math.round(v*100)/100:null}
+
+/* ---------- model ---------- */
+function stagesOf(tab){if(!tab.stages?.length)tab.stages=[{id:'demo',name:'Demo release'},{id:'post',name:'After demo'}];return tab.stages}
+const stageId=(tab,t)=>stagesOf(tab).some(s=>s.id===t.stage)?t.stage:stagesOf(tab)[0].id;
+const inStage=(tab,sid)=>(tab.tasks||[]).filter(t=>!t.repeat&&stageId(tab,t)===sid);
+function pctAt(list,day){return list.length?list.filter(x=>x.done&&x.done<=day).length/list.length*100:0}
+const currentStage=tab=>stagesOf(tab).find(s=>{const l=inStage(tab,s.id);return l.some(t=>!t.done)})||stagesOf(tab).find(s=>inStage(tab,s.id).length)||stagesOf(tab)[0];
+const shownPct=p=>p>=100?100:Math.floor(p+1e-6);
+/* A milestone can start above zero: tasks then fill the remaining part. */
+const stagePct=(s,list,day=today())=>{const b=s.base||0;return list.length?b+(100-b)*pctAt(list,day)/100:s.base??null};
+const roundPct=(s,p)=>s.base&&p<100?Math.floor(p*10+1e-6)/10:shownPct(p);
+const isDone=(t,d=today())=>t.repeat?(t.log||[]).includes(d):!!t.done;
+const weighs=tab=>(tab.entries||[]).filter(e=>e.kg).sort((a,b)=>a.d.localeCompare(b.d));
+function avgAt(list,day){const from=addDays(day,-6),w=list.filter(e=>e.d>=from&&e.d<=day);return w.length?w.reduce((s,e)=>s+e.kg,0)/w.length:null}
+function weightPct(tab,kg){const s=tab.start||weighs(tab)[0]?.kg,g=tab.goal;if(!g||!s||s===g||kg==null)return null;return Math.max(0,Math.min(100,(s-kg)/(s-g)*100))}
+function tabLabel(t){
+  if(t.kind==='weight'){const l=weighs(t);return l.length?nf(l.at(-1).kg)+' kg':null}
+  if(t.paused)return'paused';
+  const s=currentStage(t),p=stagePct(s,inStage(t,s.id));return p==null?null:roundPct(s,p)+'%';
+}
+const sorted=()=>Object.entries(tabs).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
+
+/* ---------- storage: the Nobsek API, owner account only ---------- */
+const API=String((window.NOBSEK||{}).api||'').replace(/\/+$/,'');
+const token=()=>{try{return localStorage.getItem('nobsek-token')}catch{return null}};
+function status(msg){const s=$('status');s.hidden=!msg;s.textContent=msg||''}
+async function call(method,body){
+  const r=await fetch(API+'/api/owner/dash',{method,headers:Object.assign({Authorization:'Bearer '+token()},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({ok:false,error:'Server error.'}));
+  if(!j.ok){const e=new Error(j.error||'Something went wrong.');e.status=r.status;throw e}
+  return j.data;
+}
+let busy=false,dirty=false,timer=0;
+function save(){dirty=true;clearTimeout(timer);timer=setTimeout(flush,400)}
+async function flush(){
+  if(busy)return;busy=true;
+  while(dirty){dirty=false;try{await call('POST',{data:JSON.parse(JSON.stringify(tabs))});status('')}
+    catch(e){status('Your last change was not saved ('+e.message+'). It will retry with your next change.')}}
+  busy=false;
+}
+addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});
+function locked(text,link){$('main').replaceChildren(...[h('p',{class:'empty'},text),link&&h('a',{class:'btn',href:'auth.html'},'Sign in')].filter(Boolean));$('tabs').replaceChildren()}
+async function boot(){
+  if(!API){locked('The server address is missing in config.js.');return}
+  if(!token()){locked('Sign in with the owner account to open the dashboard.',true);return}
+  try{tabs=(await call('GET')).data||{};ready=true;render()}
+  catch(e){if(e.status===401)locked('Your session ended. Sign in again.',true);else if(e.status===403)locked('This page is only for the owner.');else locked(e.message)}
+}
+async function refresh(){if(!ready||dirty||busy)return;try{const d=(await call('GET')).data||{};if(!dirty&&!busy){tabs=d;render()}}catch{}}
+/* ---------- DOM ---------- */
+function h(tag,props={},...kids){
+  const svg=['svg','path','line','circle','text'].includes(tag);
+  const el=svg?document.createElementNS('http://www.w3.org/2000/svg',tag):document.createElement(tag);
+  for(const[k,v]of Object.entries(props)){if(v==null||v===false)continue;if(k.startsWith('on'))el.addEventListener(k.slice(2),v);else el.setAttribute(k,v===true?'':v)}
+  for(const c of kids.flat())if(c!=null&&c!==false)el.append(c);
+  return el;
+}
+function field(id,{tag,options,...props}={},initial=''){
+  const el=h(tag||(options?'select':'input'),{id,...props});
+  if(options)el.append(...options.map(([v,l])=>h('option',{value:v},l)));
+  el.value=ui.drafts[id]??initial;
+  el.addEventListener('input',()=>ui.drafts[id]=el.value);
+  return el;
+}
+const clear=(...ids)=>ids.forEach(i=>delete ui.drafts[i]);
+const fold=(key,title,...body)=>h('details',{open:ui.open[key],ontoggle:e=>ui.open[key]=e.target.open},h('summary',{},title),...body);
+function go(id){cur=id;ui.settings=false;ui.armed=ui.edit=null;ui.drafts={};store.set('nobsek-dash-tab',id);render()}
+function confirmBtn(key,label,ask,action,cls='link danger'){const a=ui.armed===key;return h('button',{type:'button',class:cls,id:'k-'+key,onclick:()=>{if(!a){ui.armed=key;render();return}ui.armed=null;action()}},a?ask:label)}
+
+function render(){
+  if(!ready)return;
+  if(cur!=='today'&&cur!=='new'&&!tabs[cur])cur='today';
+  const f=document.activeElement,fid=f?.id,sel=f&&'selectionStart'in f?[f.selectionStart,f.selectionEnd]:null;
+  const tabBtn=(id,label,extra,aria)=>h('button',{class:tabs[id]?.paused?'paused':null,role:'tab',id:'tab-'+id,'aria-selected':String(id===cur),'aria-label':aria,onclick:()=>go(id)},label,extra&&h('small',{},extra));
+  $('tabs').replaceChildren(tabBtn('today','Today'),...sorted().map(([id,t])=>tabBtn(id,t.name,tabLabel(t))),tabBtn('new','+',null,'New tab'));
+  const t=tabs[cur];
+  const view=cur==='today'?todayView():cur==='new'?newView():t.kind==='weight'?weightView(cur,t):projectView(cur,t);
+  $('main').replaceChildren(...view.filter(Boolean));
+  if(fid){const el=$(fid);if(el){el.focus({preventScroll:true});if(sel&&sel[0]!=null)try{el.setSelectionRange(...sel)}catch{}}}
+}
+
+function headline(key,eyebrow,value,unit,bar,facts){
+  const n=h('span',{},value==null?'–':nf(value));
+  const prev=ui.shown[key]??{v:value,b:0};ui.shown[key]={v:value,b:bar??0};
+  if(value!=null&&prev.v!=null&&prev.v!==value){const t0=performance.now(),dec=Number.isInteger(value)?0:1;n.textContent=nf(prev.v,dec);
+    const step=t=>{const k=Math.min(1,(t-t0)/700);n.textContent=nf(prev.v+(value-prev.v)*(1-(1-k)**3),dec);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+  let track=null;
+  if(bar!=null){const fill=h('i');fill.style.width=prev.b+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>fill.style.width=bar+'%'));
+    track=h('div',{class:'bar',role:'progressbar','aria-valuenow':shownPct(bar),'aria-valuemin':0,'aria-valuemax':100},fill)}
+  return h('section',{},h('p',{class:'eyebrow'},eyebrow),h('div',{class:'big'},n,h('sup',{},unit)),track,h('div',{class:'facts'},facts));
+}
+
+/* ---------- tasks ---------- */
+function toggle(id,tid){
+  const t=tabs[id].tasks.find(x=>x.id===tid),d=today();
+  if(t.repeat){const log=t.log||[];t.log=log.includes(d)?log.filter(x=>x!==d):[...log,d]}else t.done=t.done?null:d;
+  ui.armed=null;save();render();
+}
+const check=(id,t)=>h('button',{class:'check',id:'c-'+t.id,'aria-pressed':String(isDone(t)),'aria-label':(isDone(t)?'Reopen: ':'Complete: ')+t.t,onclick:()=>toggle(id,t.id)},isDone(t)?'✓':'');
+
+function taskFields(prefix,tab,t){
+  const name=field(prefix+'name',{placeholder:'New task',class:'grow',maxlength:200,'aria-label':'Task'},t.t||'');
+  const cats=[...new Set((tab.tasks||[]).map(x=>x.cat).filter(Boolean))];
+  const cat=field(prefix+'cat',{placeholder:'Category',list:prefix+'cats',maxlength:40,'aria-label':'Category'},t.cat||'');cat.style.flex='1 1 120px';
+  const stage=field(prefix+'stage',{options:stagesOf(tab).map(s=>[s.id,s.name]),'aria-label':'Milestone'},t.stage);
+  const rep=field(prefix+'rep',{options:[['','One-off'],['1','Every day']],'aria-label':'Frequency'},t.repeat?'1':'');
+  return{name,cat,stage,rep,list:h('datalist',{id:prefix+'cats'},cats.map(c=>h('option',{value:c}))),ids:['name','cat','stage','rep'].map(k=>prefix+k)};
+}
+
+function taskItem(id,tab,t){
+  if(ui.edit===t.id){
+    const f=taskFields('e-',tab,{...t,stage:stageId(tab,t)});
+    const close=()=>{clear(...f.ids);ui.edit=ui.armed=null};
+    return h('li',{},h('form',{class:'panel',onsubmit:e=>{e.preventDefault();const v=f.name.value.trim();if(!v)return;
+        Object.assign(t,{t:v,cat:f.cat.value.trim(),stage:f.stage.value,repeat:!!f.rep.value});if(t.repeat){t.done=null;t.today=null}close();save();render()}},
+      h('div',{class:'row'},f.name,f.cat,f.stage,f.rep,f.list),
+      h('div',{class:'row'},h('button',{class:'btn'},'Save'),h('button',{type:'button',class:'link',id:'e-cancel',onclick:()=>{close();render()}},'Cancel'),
+        confirmBtn(t.id,'Delete task','Click again to delete',()=>{tab.tasks=tab.tasks.filter(x=>x.id!==t.id);close();save();render()}))));
+  }
+  return h('li',{class:isDone(t)?'done':null},check(id,t),
+    h('button',{class:'name',id:'n-'+t.id,title:'Edit task',onclick:()=>{ui.edit=t.id;clear('e-name','e-cat','e-stage','e-rep');render();$('e-name')?.focus()}},t.t),
+    !t.repeat&&!t.done&&h('button',{class:'pin',id:'p-'+t.id,'aria-pressed':String(!!t.today),onclick:()=>{t.today=t.today?null:today();save();render()}},!t.today?'Add to Today':t.today>today()?'Planned '+fmt(t.today):'In Today'),
+    !t.repeat&&t.done&&h('span',{class:'tag'},fmt(t.done)));
+}
+
+function todayView(){
+  const d=today(),groups=[];let total=0,done=0;
+  for(const[id,tab]of sorted()){
+    if(tab.kind==='weight'||tab.paused)continue;
+    const list=(tab.tasks||[]).filter(t=>t.repeat||(t.done?t.done===d:t.today&&t.today<=d));
+    if(!list.length)continue;total+=list.length;done+=list.filter(t=>isDone(t)).length;
+    groups.push(h('div',{class:'group'},h('h2',{},tab.name),h('ul',{},list.map(t=>h('li',{class:isDone(t)?'done':null},check(id,t),h('span',{class:'name'},t.t),h('span',{class:'tag'},t.repeat?'Daily':t.cat||''))))));
+  }
+  for(const[id,tab]of sorted()){
+    if(tab.kind!=='weight')continue;
+    const e=(tab.entries||[]).find(x=>x.d===d),ok=!!e?.kg;total++;if(ok)done++;
+    groups.push(h('div',{class:'group'},h('h2',{},tab.name),h('ul',{},h('li',{class:ok?'done':null},
+      h('button',{class:'check',id:'w-open-'+id,'aria-pressed':String(ok),'aria-label':'Open weigh-in',onclick:()=>go(id)},ok?'✓':''),
+      h('span',{class:'name'},'Weigh in'),h('button',{class:'pin',onclick:()=>go(id)},ok?nf(e.kg,2)+' kg':'Log weight')))));
+  }
+  const date=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  return[headline('today',date,total?done:null,total?'/ '+total:'',total?done/total*100:null,h('span',{},!total?'Nothing planned yet.':done===total?'Everything for today is done.':(total-done)+' left today')),
+    h('section',{},groups,h('p',{class:'note'},'Open a project and use “Add to Today”, or set a task to “Every day”.'))];
+}
+
+function projectView(id,tab){
+  const stages=stagesOf(tab),sel=stages.find(s=>s.id===ui.stage[id])||currentStage(tab),list=inStage(tab,sel.id);
+  const todo=list.filter(t=>!t.done),done=list.filter(t=>t.done).sort((a,b)=>b.done.localeCompare(a.done));
+  const p=stagePct(sel,list),facts=[];
+  if(!list.length)facts.push(h('span',{},'Add tasks to this milestone to start the curve.'));
+  else{
+    facts.push(h('span',{},todo.length+(todo.length===1?' task left':' tasks left')));
+    const gain=p-stagePct(sel,list,addDays(today(),-1));if(gain>0)facts.push(h('span',{class:'up'},'+'+nf(gain)+'% today'));
+  }
+  if(tab.paused)facts.push(h('span',{},'Paused'));
+  if(sel.date&&!tab.paused){const j=diff(today(),sel.date);facts.push(h('span',{},(j>0?j+(j>1?' days left':' day left'):j===0?'Due today':-j+' days overdue')+' · '+fmt(sel.date)))}
+  const chips=h('div',{class:'stages'},stages.map(s=>{const l=inStage(tab,s.id);return h('button',{class:'chip',id:'st-'+s.id,'aria-pressed':String(s===sel),onclick:()=>{ui.stage[id]=s.id;ui.edit=null;clear('a-stage');render()}},s.name,h('b',{},stagePct(s,l)==null?'–':roundPct(s,stagePct(s,l))+'%'))}));
+  let graph=null;
+  if(list.length){
+    let first=addDays(today(),-13);list.forEach(t=>{for(const x of[t.created,t.done])if(x&&x<first)first=x});
+    graph=chart({pts:Array.from({length:diff(first,today())+1},(_,i)=>{const d=addDays(first,i);return{d,v:stagePct(sel,list,d)}}),min:sel.base?Math.max(0,3*sel.base-200):0,max:100,unit:'%',label:sel.name+' progress by day',first,area:true});
+  }
+  const f=taskFields('a-',tab,{stage:sel.id});
+  const form=h('form',{class:'row',onsubmit:e=>{e.preventDefault();const v=f.name.value.trim();if(!v)return;
+    (tab.tasks||(tab.tasks=[])).push({id:uid(),t:v,cat:f.cat.value.trim(),stage:f.stage.value,repeat:!!f.rep.value,created:today(),done:null});
+    ui.stage[id]=f.stage.value;clear('a-name');save();render();$('a-name').focus()}},f.name,f.cat,f.stage,f.rep,h('button',{class:'btn'},'Add'),f.list);
+  const daily=(tab.tasks||[]).filter(t=>t.repeat);
+  const group=(title,count,items)=>h('div',{class:'group'},h('h2',{},title,h('small',{},count)),h('ul',{},items.map(t=>taskItem(id,tab,t))));
+  const groups=[...new Set(todo.map(t=>t.cat||''))].map(c=>{const all=list.filter(t=>(t.cat||'')===c),open=todo.filter(t=>(t.cat||'')===c);return group(c||'Tasks',(all.length-open.length)+' / '+all.length,open)});
+  return[chips,headline(id+sel.id,sel.name,p==null?null:roundPct(sel,p),'%',p??0,facts),graph&&h('section',{},graph),
+    h('section',{},form,daily.length?group('Daily routine',daily.filter(t=>isDone(t)).length+' / '+daily.length+' today',daily):null,groups,list.length&&!todo.length?h('p',{class:'empty'},'Milestone complete.'):null),
+    done.length?fold('done','Completed ('+done.length+')',h('ul',{},done.map(t=>taskItem(id,tab,t)))):null,
+    settings(id,tab)];
+}
+
+/* ---------- settings & new tab ---------- */
+function settings(id,tab){
+  const toggleBtn=h('button',{type:'button',class:'link',id:'set-toggle','aria-expanded':String(ui.settings),onclick:()=>{ui.settings=!ui.settings;ui.armed=null;render()}},ui.settings?'Close settings':'Settings');
+  if(!ui.settings)return h('div',{},toggleBtn);
+  const weight=tab.kind==='weight',name=field('s-name',{maxlength:40},tab.name);
+  const nums=weight?[['start','Starting weight (kg)',20,400],['goal','Goal weight (kg)',20,400],['kcalGoal','Daily calorie target',500,10000]].map(([k,l,a,b])=>({k,l,a,b,el:field('s-'+k,{inputmode:'decimal'},tab[k]??'')})):[];
+  const rows=weight?[]:stagesOf(tab).map(s=>({s,n:field('s-n-'+s.id,{maxlength:40,'aria-label':'Milestone name'},s.name),d:field('s-d-'+s.id,{type:'date','aria-label':'Target date'},s.date||''),b:field('s-b-'+s.id,{inputmode:'numeric',placeholder:'0'},s.base??'')}));
+  const add=weight?null:field('s-new',{placeholder:'New milestone (optional)',maxlength:40,class:'grow','aria-label':'New milestone'});
+  const state=weight?null:field('s-state',{options:[['','Active'],['1','Paused']]},tab.paused?'1':'');
+  return h('form',{class:'panel',onsubmit:e=>{e.preventDefault();tab.name=name.value.trim()||tab.name;if(state)tab.paused=!!state.value;
+      nums.forEach(x=>tab[x.k]=num(x.el.value,x.a,x.b));
+      rows.forEach(r=>{r.s.name=r.n.value.trim()||r.s.name;r.s.date=r.d.value||null;r.s.base=num(r.b.value,0,99)});
+      if(add?.value.trim())tab.stages.push({id:uid(),name:add.value.trim()});
+      ui.drafts={};ui.settings=false;save();render()}},
+    h('div',{class:'row'},h('label',{},'Tab name',name),state&&h('label',{},'Status',state),nums.map(x=>h('label',{},x.l,x.el))),
+    rows.map(r=>h('div',{class:'row'},h('label',{},'Milestone',r.n),h('label',{},'Target date',r.d),h('label',{},'Already done (%)',r.b),
+      rows.length>1&&!(tab.tasks||[]).some(t=>stageId(tab,t)===r.s.id)&&confirmBtn('s'+r.s.id,'Remove','Click again to remove',()=>{tab.stages=tab.stages.filter(s=>s!==r.s);save();render()}))),
+    add&&h('div',{class:'row'},add),
+    h('div',{class:'row'},h('button',{class:'btn'},'Save'),toggleBtn,confirmBtn('tab','Delete tab','Click again to delete “'+tab.name+'” and its content',()=>{delete tabs[id];ui.settings=false;save();go('today')})));
+}
+function newView(){
+  const name=field('nt-name',{placeholder:'Tab name',class:'grow',maxlength:40,'aria-label':'Tab name'});
+  const kind=field('nt-kind',{options:[['tasks','Project'],['weight','Weight tracking']],'aria-label':'Type'},'tasks');
+  return[h('form',{class:'row',onsubmit:e=>{e.preventDefault();const v=name.value.trim();if(!v)return;const id=uid();tabs[id]={name:v,kind:kind.value,order:Date.now(),tasks:[],entries:[]};save();go(id)}},name,kind,h('button',{class:'btn'},'Create tab'))];
+}
+
+/* ---------- weight ---------- */
+function entry(tab,d){const list=tab.entries||(tab.entries=[]);let e=list.find(x=>x.d===d);if(!e){list.push(e={d});list.sort((a,b)=>a.d.localeCompare(b.d))}return e}
+function weightView(id,tab){
+  const all=weighs(tab),last=all.at(-1),avg=last?avgAt(all,last.d):null,facts=[],p=weightPct(tab,avg);
+  if(!last)facts.push(h('span',{},'Log your first weigh-in to start the curve.'));
+  else{
+    facts.push(h('span',{},'Latest '+nf(last.kg,2)+' kg on '+fmt(last.d)));
+    const old=avgAt(all,addDays(last.d,-7));
+    if(old!=null){const d=avg-old;facts.push(h('span',{class:d<-.05?'up':null},(d>0?'+':'')+nf(d)+' kg in a week'))}
+    if(tab.goal)facts.push(h('span',{},avg>tab.goal?nf(avg-tab.goal)+' kg to go · '+shownPct(p||0)+'% of the way':'Goal reached'));
+    else facts.push(h('span',{},'Set a goal in Settings to track your percentage.'));
+  }
+  const head=headline(id,'7-day average',avg==null?null:Math.round(avg*10)/10,'kg',p,facts);
+
+  const date=field('w-d',{type:'date',max:today()},today()),kg=field('w-kg',{inputmode:'decimal',placeholder:'88.0'});
+  const weigh=h('form',{class:'row',onsubmit:e=>{e.preventDefault();const w=num(kg.value,20,400);
+    if(!date.value||w==null){ui.error='Enter a weight between 20 and 400 kg.';render();return}
+    ui.error='';entry(tab,date.value).kg=w;clear('w-d','w-kg');save();render()}},h('label',{},'Date',date),h('label',{},'Weight (kg)',kg),h('button',{class:'btn'},'Log weight'));
+
+  const now=(tab.entries||[]).find(x=>x.d===today()),eaten=now?.kcal||0,target=tab.kcalGoal;
+  const food=field('f-n',{placeholder:'Food (name it to reuse it)',class:'grow',maxlength:60,'aria-label':'Food'}),kc=field('f-k',{inputmode:'numeric',placeholder:'kcal','aria-label':'Calories'});kc.style.width='90px';
+  const eat=(n,k)=>{const e=entry(tab,today());(e.meals||(e.meals=[])).push({id:uid(),n,k});e.kcal=(e.kcal||0)+k;save();render()};
+  const calories=h('section',{},h('h2',{},'Calories today',h('small',{},eaten+(target?' / '+target:'')+' kcal'+(target?eaten>target?' · '+(eaten-target)+' over':' · '+(target-eaten)+' left':''))),
+    target?h('div',{class:'bar'},h('i',{style:'width:'+Math.min(100,eaten/target*100)+'%'+(eaten>target?';background:var(--danger)':'')})):null,
+    h('form',{class:'row',onsubmit:e=>{e.preventDefault();const k=num(kc.value,1,10000);if(k==null){ui.foodError='Enter the calories as a number.';render();return}
+      ui.foodError='';const n=food.value.trim();if(n)tab.foods=[{n,k},...(tab.foods||[]).filter(x=>x.n.toLowerCase()!==n.toLowerCase())].slice(0,40);clear('f-n','f-k');eat(n,k);$('f-n').focus()}},food,kc,h('button',{class:'btn'},'Add')),
+    h('p',{class:'note danger',role:'alert'},ui.foodError||''),
+    tab.foods?.length?h('div',{class:'stages'},tab.foods.map((x,i)=>h('button',{class:'chip',id:'food-'+i,onclick:()=>eat(x.n,x.k)},'+ '+x.n,h('b',{},x.k)))):h('p',{class:'note'},'Named foods become one-tap buttons here.'),
+    now?.meals?.length?h('ul',{},now.meals.map(m=>h('li',{},h('span',{class:'name'},m.n||'Unnamed'),h('span',{class:'tag'},m.k+' kcal'),h('button',{class:'link',id:'m-'+m.id,onclick:()=>{now.meals=now.meals.filter(x=>x!==m);now.kcal=Math.max(0,now.kcal-m.k);save();render()}},'Remove')))):null);
+
+  let graph=null;
+  if(all.length){
+    const from=ui.range?addDays(today(),1-ui.range):all[0].d,shown=all.filter(e=>e.d>=from);
+    let c=h('p',{class:'empty'},'No weigh-in in this period.');
+    if(shown.length){const pts=shown.map(e=>({d:e.d,v:avgAt(all,e.d),raw:e.kg}));const v=pts.flatMap(x=>[x.v,x.raw]).concat(tab.goal||[]);
+      c=chart({pts,min:Math.floor(Math.min(...v)-.5),max:Math.ceil(Math.max(...v)+.5),unit:' kg',label:'Weight by day',first:pts[0].d,goal:tab.goal})}
+    graph=h('section',{},h('div',{class:'stages'},[[30,'30 days'],[90,'90 days'],[0,'All']].map(([v,l])=>h('button',{class:'chip',id:'r-'+v,'aria-pressed':String(ui.range===v),onclick:()=>{ui.range=v;render()}},l))),c,
+      h('div',{class:'legend'},h('span',{},'7-day average'),h('span',{class:'raw'},'Daily weigh-in'),tab.goal?h('span',{class:'goal'},'Goal'):null));
+  }
+  const es=tab.entries||[];
+  const history=es.length?fold('hist','History ('+es.length+')',h('ul',{},[...es].reverse().map(e=>h('li',{},h('span',{class:'name'},fmt(e.d)+' '+e.d.slice(0,4)),h('span',{class:'tag'},[e.kg?nf(e.kg,2)+' kg':null,e.kcal!=null?e.kcal+' kcal':null].filter(Boolean).join(' · ')),
+    confirmBtn('h'+e.d,'Delete','Confirm',()=>{tab.entries=tab.entries.filter(x=>x!==e);save();render()},'link'))))):null;
+  const box=field('imp',{tag:'textarea',rows:4,placeholder:'2026-11-01 ; 89.4 ; 2100\n02/11/2026 ; 89.1','aria-label':'Weigh-ins to import'});box.style.width='100%';
+  const imp=fold('imp','Import past weigh-ins',h('div',{class:'panel'},h('span',{class:'note'},'One day per line: date ; weight ; calories (optional). Dates as YYYY-MM-DD or DD/MM/YYYY.'),box,
+    h('div',{},h('button',{class:'btn',id:'imp-go',onclick:()=>{let ok=0;const bad=[];for(const line of box.value.split('\n').filter(l=>l.trim())){
+      const[a='',b='',c='']=line.split(/[;\t]/).map(s=>s.trim());const fr=a.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);const d=fr?fr[3]+'-'+fr[2].padStart(2,'0')+'-'+fr[1].padStart(2,'0'):a;
+      const w=num(b,20,400);if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&iso(parse(d))===d&&w!=null){const e=entry(tab,d);e.kg=w;const k=num(c,0,20000);if(k!=null){e.kcal=k;delete e.meals}ok++}else bad.push(line)}
+      ui.drafts.imp=bad.join('\n');ui.importMsg=ok+' imported'+(bad.length?', '+bad.length+' not recognised and left in the box.':'.');if(ok)save();render()}},'Import')),
+    h('span',{class:'note',role:'status'},ui.importMsg||'')));
+  return[head,graph,h('section',{},weigh,h('p',{class:'note danger',role:'alert'},ui.error||'')),calories,history,imp,settings(id,tab)];
+}
+
+/* ---------- chart ---------- */
+function chart({pts,min,max,unit,label,first,goal,area}){
+  const W=Math.max(300,Math.min(680,document.documentElement.clientWidth-32)),H=200,L=32,R=6,T=10,B=22;
+  const span=Math.max(1,diff(first,today()));
+  const x=d=>L+diff(first,d)/span*(W-L-R),y=v=>T+(max-v)/(max-min||1)*(H-T-B);
+  const line=pts.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+' '+y(p.v).toFixed(1)).join('');
+  const svg=h('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':label});
+  for(const v of[min,(min+max)/2,max])svg.append(h('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),style:'stroke:var(--line)'}),h('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},nf(v)));
+  svg.append(h('text',{x:L,y:H-4},fmt(first)),h('text',{x:W-R,y:H-4,'text-anchor':'end'},'Today'));
+  if(goal)svg.append(h('line',{x1:L,x2:W-R,y1:y(goal),y2:y(goal),style:'stroke:var(--accent);stroke-dasharray:4 4'}));
+  if(area&&pts.length>1)svg.append(h('path',{d:line+`L${x(pts.at(-1).d)} ${y(min)}L${x(pts[0].d)} ${y(min)}Z`,style:'fill:var(--soft)'}));
+  pts.forEach(p=>p.raw!=null&&svg.append(h('circle',{cx:x(p.d),cy:y(p.raw),r:pts.length>120?1.5:2.5,style:'fill:var(--muted)'})));
+  svg.append(h('path',{d:line,style:'fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round'}));
+  const end=pts.at(-1);svg.append(h('circle',{cx:x(end.d),cy:y(end.v),r:4,style:'fill:var(--accent);stroke:var(--bg);stroke-width:2'}));
+  const cross=h('line',{y1:T,y2:H-B,style:'stroke:var(--muted);visibility:hidden'});svg.append(cross);
+  const tip=h('div',{class:'tip'});tip.hidden=true;
+  const move=e=>{const r=svg.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*W;
+    const p=pts.reduce((a,b)=>Math.abs(x(b.d)-mx)<Math.abs(x(a.d)-mx)?b:a);
+    cross.setAttribute('x1',x(p.d));cross.setAttribute('x2',x(p.d));cross.style.visibility='visible';
+    tip.hidden=false;tip.textContent=fmt(p.d)+' · '+(p.raw!=null?nf(p.raw,2)+' kg (avg '+nf(p.v)+')':nf(p.v)+unit);
+    tip.style.left=Math.max(70,Math.min(r.width-70,x(p.d)/W*r.width))+'px';tip.style.top=Math.max(30,y(p.v)/H*r.height)+'px'};
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);
+  svg.addEventListener('pointerleave',()=>{tip.hidden=true;cross.style.visibility='hidden'});
+  return h('div',{class:'chart'},svg,tip);
+}
+
+let rz,seen=today();
+addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,150)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(seen!==today()){seen=today();ui.drafts={}}refresh()});
+boot();
+})();
+</script>
+
+</body>
+</html>
