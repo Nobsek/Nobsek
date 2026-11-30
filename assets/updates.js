@@ -6,6 +6,20 @@ window.NOBSEK_UPDATES = {
   next: [],
   entries: [
     {
+      date: "2026-11-30",
+      title: "Chat in the game",
+      blurb: "Talk to everyone on your server, and to your friends in private, without leaving the game.",
+      new: [
+        "A chat panel in the game: press Enter or / to type, Esc to go back to playing. The Chat button shows or hides it.",
+        "Private messages are the same as on the site: click a name in the chat to open a conversation.",
+        "New private messages open their own tab with the number of unread messages, and you see when yours was seen."
+      ],
+      tweaks: [
+        "Enter now opens the chat. The Avatar button opens the avatar window."
+      ],
+      fixes: []
+    },
+    {
       date: "2026-11-29",
       title: "Jiggle on any accessory",
       blurb: "Any accessory can now move: tails sway, ears bounce, each one on its own.",
