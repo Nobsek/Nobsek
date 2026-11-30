@@ -415,7 +415,6 @@
         if (api.setBanner) {
           ban.classList.add("editable"); ban.title = "Change your banner"; ban.tabIndex = 0; ban.setAttribute("role", "button");
           var openBan = function () {
-            if (!me.vip && !(u.perks && u.perks.banner)) { var d0 = el("p", "", "Banners are for VIPs, or buy the banner in the shop."); var go = el("a", "btn primary", "See VIP"); go.href = "vip.html"; sheet("Profile banner", [d0, go]); return; }
             var items = [{ label: "Upload a banner", run: function () { pickImage(function (img) {
               var W = 1200, H = 400, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
               var r = Math.max(W / img.width, H / img.height), dw = img.width * r, dh = img.height * r;

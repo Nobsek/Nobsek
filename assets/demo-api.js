@@ -8,8 +8,7 @@
   var SHOP = [
     { id: "vip7", name: "VIP, 7 days", price: 300, text: "A VIP badge and a gold name for a week.", days: 7 },
     { id: "vip30", name: "VIP, 30 days", price: 1000, text: "A VIP badge and a gold name for a month.", days: 30 },
-    { id: "color", name: "Name colour", price: 150, text: "Pick the colour of your name on the site.", perk: "color" },
-    { id: "banner", name: "Profile banner", price: 200, text: "A banner on your profile page.", perk: "banner" }
+    { id: "color", name: "Name colour", price: 150, text: "Pick the colour of your name on the site.", perk: "color" }
   ];
   var ROOMS = [
     { id: "general", name: "General", about: "Say hello" },

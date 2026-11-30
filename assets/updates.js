@@ -6,6 +6,20 @@ window.NOBSEK_UPDATES = {
   next: [],
   entries: [
     {
+      date: "2026-12-01",
+      title: "Free profile banners",
+      blurb: "Every player can now put a banner on their profile, for free.",
+      new: [
+        "Profile banners are free for everyone: click the banner on your profile to upload a picture."
+      ],
+      tweaks: [
+        "The banner is no longer sold in the shop. If you already bought it, you keep it."
+      ],
+      fixes: [
+        "Game chat: typing no longer moves your character or opens Customize, Backspace deletes, / opens the chat, and the game gets the keyboard back after you send."
+      ]
+    },
+    {
       date: "2026-11-30",
       title: "Chat in the game",
       blurb: "Talk to everyone on your server, and to your friends in private, without leaving the game.",
