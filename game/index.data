@@ -226368,6 +226368,85 @@ P|Right Leg|Assets/Meshes/RightLeg.mesh|1.23 2.258 1.165|-|-|0.9176 0.7216 0.572
 I|dolphin_dd|DolphinDD|lower|
 P|Torso|custom/DolphinDD.nmesh|0.66400 1.25000 0.83600|custom/DolphinDD/DolphinDD_BaseColor.png|-|0.63922 0.63529 0.64706|0.00000|Own|0.0000 -0.9500 -0.9500 1 0 0 0 0.17365 0.98481 0 -0.98481 0.17365|Normal=custom/DolphinDD/DolphinDD_Normal.png;Rough=custom/DolphinDD/DolphinDD_Roughness.png;BaseRough=1.0;Roots=Bone.001;Stiffness=0.9;Inertia=0.15;Elasticity=0.2
 I|horse_cock|Horse Cock|lower|
+P|Torso|custom/HorseCock.nmesh|0.93190 1.40625 3.00000|custom/HorseCock/HorseCock_basecolor.png|-|0.63922 0.63529 0.64706|0.00000|Own|0.0000 -0.2200 -1.8000 -1 0 0 0 0.9063 0.4226 0 0.4226 -0.9063|Normal=custom/HorseCock/HorseCock_normal.png;Rough=custom/HorseCock/HorseCock_roughness.png;Mask=custom/HorseCock/HorseCock_mask.png;Veins=custom/HorseCock/HorseCock_veins.png;Wet=custom/HorseCock/HorseCock_wet.png;BaseRough=1.0;Wetness=0.0;Overlay=0.0;Vein=0.3;ShaftColor=0.95,0.03,0.02;SheathColor=0.12,0.05,0.03;VeinColor=0.06,0.06,0.62;Roots=DEF-Penis_Main;Stiffness=0.30;Elasticity=0.50;Inertia=0.90;Damping=0.20
+I|knstyle2|KnStyle2|lower|
+P|Torso|Assets/Meshes/Character/Male/Orbs.mesh|0.6361 0.7322 0.4548|-|-|0.9176 0.7216 0.5725|0|Skin|-0.0249 -1.3241 -0.4937 1 0 0 0 1 0 0 0 1
+P|Torso|Assets/Meshes/Character/Furry/knot.mesh|0.5935 0.6687 1.5027|-|-|0.6392 0.6353 0.6471|0|Own|0 -0.9665 -1.0511 1 0 0 0 0.9568 0.2907 0 -0.2907 0.9568|SA=95647609126619,92967174393067,128648220121939;SAColor=0.71,0.64,0.60;SAGamma=1.7
+I|knot_hairy1|Knot Hairy 1|lower|
+P|Torso|NobsekMeshes/523705260.mesh|0.8387 0.9039 0.5165|-|-|0.9176 0.7216 0.5725|0|Skin|-0.0161 -0.5586 -0.415 -1 0 0 0 0.9397 0.342 0 0.342 -0.9397
+P|Torso|NobsekMeshes/12921743140.mesh|0.7534 0.5198 0.3753|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.6719 -0.5378 1 0 0 0 0.9848 -0.1736 0 0.1736 0.9848
+P|Torso|NobsekMeshes/134655233056895.mesh|0.9316 0.775 2.5477|-|-|0.7843 0.2941 0.2941|0|Own|0.001 -0.541 -1.5574 -1 0 0 0 0.9848 0.1736 0 0.1736 -0.9848
+P|Torso|NobsekMeshes/12921742575.mesh|0.7466 0.7939 0.4961|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.7754 -0.4885 1 0 0 0 0.9848 -0.1736 0 0.1736 0.9848
+I|knot_hairy2|Knot Hairy 2|lower|
+P|Torso|NobsekMeshes/12921743140.mesh|0.7534 0.5198 0.3753|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.8242 -0.5378 1 0 0 0 0.9848 -0.1736 0 0.1736 0.9848
+P|Torso|NobsekMeshes/137328534516550.mesh|1.2689 1.0117 0.7998|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.5723 -0.4961 1 0 0 0 0.9397 -0.342 0 0.342 0.9397
+P|Torso|NobsekMeshes/110766337505906.mesh|1.07 2.453 0.69|-|-|0.7843 0.2941 0.2941|0|Own|0.001 -0.5898 -1.6721 1 0 0 0 0.2589 0.9659 0 -0.9659 0.2589
+P|Torso|NobsekMeshes/12921742575.mesh|0.7466 0.7939 0.4961|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.9277 -0.4885 1 0 0 0 0.9848 -0.1736 0 0.1736 0.9848
+I|knot_hairy3|Knot Hairy 3|lower|
+P|Torso|NobsekMeshes/12921743140.mesh|0.7534 0.5198 0.3753|-|-|0.9176 0.7216 0.5725|0|Skin|-0.0005 -0.8242 -0.5378 1 0 0 0 0.9848 -0.1736 0 0.1736 0.9848
+P|Torso|NobsekMeshes/12921742575.mesh|0.7466 0.7939 0.4961|-|-|0.9176 0.7216 0.5725|0|Skin|-0.0005 -0.9277 -0.4883 1 0 0 0 0.9848 -0.1736 0 0.1736 0.9848
+P|Torso|NobsekMeshes/112179551065587.mesh|0.9124 2.504 0.8305|-|-|0.7843 0.2941 0.2941|0|Own|0.001 -0.6504 -1.9275 1 0 0 0 -0.1736 -0.9848 0 0.9848 -0.1736
+P|Torso|NobsekMeshes/137328534516550.mesh|1.2689 1.0117 0.7998|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.5723 -0.4958 1 0 0 0 0.9063 -0.4226 0 0.4226 0.9063
+I|knot_hairy4|Knot Hairy 4|lower|
+P|Torso|NobsekMeshes/12921743140.mesh|0.7534 0.5198 0.3753|-|-|0.9176 0.7216 0.5725|0|Skin|-0.0005 -0.8242 -0.5378 1 0 0 0 0.9848 -0.1736 0 0.1736 0.9848
+P|Torso|NobsekMeshes/12921742575.mesh|0.7466 0.7939 0.4961|-|-|0.9176 0.7216 0.5725|0|Skin|-0.0005 -0.9277 -0.4885 1 0 0 0 0.9848 -0.1736 0 0.1736 0.9848
+P|Torso|NobsekMeshes/87488414883577.mesh|0.925 2.4099 0.733|-|-|0.7843 0.2941 0.2941|0|Own|0.001 -0.5898 -1.6721 1 0 0 0 -0.2588 -0.9659 0 0.9659 -0.2588
+P|Torso|NobsekMeshes/137328534516550.mesh|1.2689 1.0117 0.7998|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.5723 -0.4961 1 0 0 0 0.9063 -0.4226 0 0.4226 0.9063
+# Nobsek morph catalog (read from the running Studio game: tools_catalog_from_studio.mjs)
+# I|id|label|slot|hidden body parts
+# P|anchor|mesh|size|texture|decal Face:id:transparency|color|transparency|role|cframe relative to the anchor|attrs
+I|hip1|Curvy hips|hips|
+P|Torso|Assets/Meshes/Character/F/LeftHip.mesh|1.3704 1.4469 1.0379|-|-|0.9176 0.7216 0.5725|0|SkinPants:0.800|-0.3917 -0.9244 0.3654 -1 0 0 0 1 0 0 0 -1
+P|Torso|Assets/Meshes/Character/F/RightHip.mesh|1.3704 1.4469 1.038|-|-|0.9176 0.7216 0.5725|0|SkinPants:0.800|0.4007 -0.9148 0.3625 -1 0 0 0 1 0 0 0 -1
+I|tz_uv|Top (shirt UV)|chest|
+P|Torso|Assets/Meshes/Character/F/TZColor.mesh|1.6787 1.1648 0.9681|-|-|0.9176 0.7216 0.5725|0|Skin|-0.001 0.2586 -0.7263 -1 0 0 0 1 0 0 0 -1
+P|Torso|Assets/Meshes/Character/F/TZCloth.mesh|1.6939 1.1811 0.9768|-|-|0.6392 0.6353 0.6471|0.005|Shirt|-0.0001 0.2586 -0.7277 -1 0 0 0 1 0 0 0 -1
+I|chest|Chest|chest|
+P|Torso|Assets/Meshes/Character/F/ChestLeft.mesh|0.9019 1.1964 1.0049|-|-|0.9176 0.7216 0.5725|0|Skin|-0.4094 0.3019 -0.7548 -0.9969 0.0636 -0.0453 0.0669 0.9949 -0.0751 0.0402 -0.0779 -0.9961|SA=82256343655323,,;SAColor=0.85,0.53,0.48
+P|Torso|Assets/Meshes/Character/F/ChestRight.mesh|0.928 1.231 1.034|-|-|0.9176 0.7216 0.5725|0|Skin|0.4398 0.2747 -0.7797 -0.9291 0.0557 0.3657 0.1052 0.9875 0.117 -0.3546 0.1472 -0.9234|SA=120085814387306,,;SAColor=0.85,0.53,0.48
+I|chest_big|Chest (big)|chest|
+P|Torso|Assets/Meshes/Character/F/RightInvertedChest.mesh|1.4212 1.4852 1.2459|-|-|0.9176 0.7216 0.5725|0|Skin|0.5119 0.2586 -0.6288 0.733 0.1026 0.6724 -0.058 0.9944 -0.0885 -0.6777 0.0259 0.7348|SA=131041481750497,,;SAColor=0.85,0.53,0.48
+P|Torso|Assets/Meshes/Character/F/LeftInvertedChest.mesh|1.2457 1.5594 1.3356|-|-|0.9176 0.7216 0.5725|0|Skin|-0.4951 0.3007 -0.7125 0.733 0.1026 0.6724 -0.058 0.9944 -0.0885 -0.6777 0.0259 0.7348|SA=131041481750497,,;SAColor=0.85,0.53,0.48
+I|male_plain|Male|lower|
+P|Torso|Assets/Meshes/Character/Male/RodPlain.mesh|0.2796 0.3107 1.1437|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.8896 -0.7969 1 0 0 0 1 0 0 0 1|SA=97198515805238,,;SAColor=1,0.58,0.58
+P|Torso|Assets/Meshes/Character/Male/Orbs.mesh|0.4608 0.5304 0.3294|-|-|0.9176 0.7216 0.5725|0|Skin|0 -1.14 -0.4921 1 0 0 0 0.9927 -0.1202 0 0.1202 0.9927
+I|ears_white|Bunny ears (White)|head|
+P|Head|NobsekMeshes/18742591843.mesh|0.9225 1.867 1.9243|18742591990|-|0.6392 0.6353 0.6471|0|Own|-0.0056 1.1618 -0.2147 0 0 -1 0 1 0 1 0 0
+I|ears_pink|Bunny ears (Pink)|head|
+P|Head|NobsekMeshes/18742591843.mesh|0.9225 1.867 1.9243|18745568036|-|0.6392 0.6353 0.6471|0|Own|-0.0056 1.1618 -0.2147 0 0 -1 0 1 0 1 0 0
+I|ears_brown|Bunny ears (Brown)|head|
+P|Head|NobsekMeshes/18742591843.mesh|0.9225 1.867 1.9243|18745539161|-|0.6392 0.6353 0.6471|0|Own|-0.0056 1.1618 -0.2147 0 0 -1 0 1 0 1 0 0
+I|ears_black|Bunny ears (Black)|head|
+P|Head|NobsekMeshes/18742591843.mesh|0.9225 1.867 1.9243|12390813828|-|0.6392 0.6353 0.6471|0|Own|-0.0056 1.1618 -0.2147 0 0 -1 0 1 0 1 0 0
+I|lower|Pussy|lower|
+P|Torso|NobsekMeshes/135128335505358.mesh|0.698 0.718 0.9439|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.96 0 -1 0 0 0 0.8333 -0.5529 0 -0.5529 -0.8333|Roots=Lips1.L,Lips1.R,Lips2.L,Lips2.R,Lips3.L,Lips3.R,Lips4.L,Lips4.R,Aux1;Stiffness=1;Elasticity=1;Inertia=0;Damping=1;Gravity=0,0,0;Force=0,0,0;WindInfluence=0
+I|lower_covered|Pussy (covered)|lower|
+P|Torso|NobsekMeshes/103125581750523.mesh|0.7185 0.739 0.9645|-|-|1 1 1|0|Pants|0 -0.96 0 -1 0 0 0 0.8333 -0.5529 0 -0.5529 -0.8333|Roots=Lips1.L,Lips1.R,Lips2.L,Lips2.R,Lips3.L,Lips3.R,Lips4.L,Lips4.R,Aux1;Stiffness=1;Elasticity=1;Inertia=0;Damping=1;Gravity=0,0,0;Force=0,0,0;WindInfluence=0
+P|Torso|NobsekMeshes/135128335505358.mesh|0.698 0.718 0.9439|-|-|0.9176 0.7216 0.5725|0|Skin|0 -0.96 0 -1 0 0 0 0.8333 -0.5529 0 -0.5529 -0.8333|Roots=Lips1.L,Lips1.R,Lips2.L,Lips2.R,Lips3.L,Lips3.R,Lips4.L,Lips4.R,Aux1;Stiffness=1;Elasticity=1;Inertia=0;Damping=1;Gravity=0,0,0;Force=0,0,0;WindInfluence=0
+I|horse|Horse|lower|
+P|Torso|NobsekMeshes/118273968520530.mesh|0.9766 1.1078 3.417|18917417680|Top:117447014913751:0.5|0.9176 0.7216 0.5725|0|Own|0 -0.78 -2.02 -1 0 0 0 1 0 0 0 -1|SA=100531518705487,113262906738590,72539333451868;SAColor=0.48,0.48,0.48
+P|Torso|NobsekMeshes/18890901224.mesh|1.1618 2.2731 1.2864|-|-|0.9176 0.7216 0.5725|0|Skin|0.0095 -1.4126 -0.6257 -0.9998 -0.0032 0.0178 -0.0013 0.9944 0.1059 -0.018 0.1058 -0.9942|SA=,113262906738590,72539333451868;SAColor=1,1,1
+I|body_f|Body F|body|Torso,Left Leg,Right Leg
+P|Torso|NobsekMeshes/109311390736722.mesh|0.2755 0.1066 0.0904|-|All:8867158779:0.349|0.6392 0.6353 0.6471|0|Own|0.0092 -1.3346 -0.1404 -0.0014 -0.0954 -0.9954 -0.1115 0.9892 -0.0947 0.9938 0.1109 -0.012
+P|Torso|NobsekMeshes/94685361922005.mesh|0.8819 0.5381 0.7532|-|Bottom:11142323759:0.449|0.9176 0.7216 0.5725|0|Skin|-0.0016 -1.229 -0.0223 -0.0014 -0.0954 -0.9954 -0.1115 0.9892 -0.0947 0.9938 0.1109 -0.012
+P|Torso|NobsekMeshes/101095526005679.mesh|1.1783 1.358 1.0827|-|Left:132846169359572:0|0.9176 0.7216 0.5725|0|Skin|0.4527 0.1117 -0.664 0 0 -1 0 1 0 1 0 0
+P|Torso|NobsekMeshes/83536339908885.mesh|0.0679 0.134 0.1341|-|-|0.8784 0.698 0.8157|0|Own|0.4449 -0.0564 -1.2677 0.0369 0.0127 -0.9992 -0.0079 0.9999 0.0124 0.9993 0.0075 0.037
+P|Right Leg|Assets/Meshes/RightLeg.mesh|1.23 2.258 1.165|-|-|0.9176 0.7216 0.5725|0|SkinPants:0.960|0 0 0 0 0 -1 0 1 0 1 0 0
+P|Torso|NobsekMeshes/137459302913230.mesh|1.1267 1.9888 2.1545|-|-|0.9176 0.7216 0.5725|0|Skin|0.0163 -0.0518 0.0306 0 0 -1 0 1 0 1 0 0
+P|Torso|NobsekMeshes/87672593039968.mesh|1.1883 1.3696 1.0919|-|Left:128922459736770:0|0.9176 0.7216 0.5725|0|Skin|-0.4527 0.1117 -0.664 0 0 -1 0 1 0 1 0 0
+P|Torso|NobsekMeshes/130071625116236.mesh|0.0675 0.1332 0.1332|-|-|0.8784 0.698 0.8157|0|Own|-0.5307 -0.0463 -1.2588 0.0374 0.0139 -0.9992 -0.0136 0.9998 0.0134 0.9992 0.0131 0.0376
+P|Torso|NobsekMeshes/17837346792.mesh|1.2821 1.45 1.3157|-|-|0.9176 0.7216 0.5725|0|Clothes|0.51 -1.02 0.51 -1 0 0 0 1 0 0 0 -1
+P|Torso|NobsekMeshes/72582015126084.mesh|0.0785 0.0788 0.0717|-|All:1179108570:0.499|0.6392 0.6353 0.6471|0|Own|-0.0016 -1.1851 -0.4261 -0.0014 -0.0954 -0.9954 -0.1115 0.9892 -0.0947 0.9938 0.1109 -0.012
+P|Left Leg|Assets/Meshes/LeftLeg.mesh|1.23 2.258 1.165|-|-|0.9176 0.7216 0.5725|0|SkinPants:0.960|0 0 0 0 0 -1 0 1 0 1 0 0
+P|Torso|NobsekMeshes/17837346792.mesh|1.3847 1.4734 1.3134|-|-|0.9176 0.7216 0.5725|0|Clothes|-0.51 -1.02 0.51 1 0 0 0 1 0 0 0 1
+P|Torso|NobsekMeshes/70562908567915.mesh|0.5715 0.2813 0.2842|-|All:8867158779:0.449|1 0.5961 0.8627|0|Own|0.0046 -1.3194 -0.0751 -0.0014 -0.0954 -0.9954 -0.1115 0.9892 -0.0947 0.9938 0.1109 -0.012
+P|Torso|NobsekMeshes/139418407638306.mesh|0.7145 0.3402 0.2965|-|All:1179108570:0.548|0.9098 0.7294 0.7843|0|Own|0.0147 -1.3274 -0.1051 -0.0014 -0.0954 -0.9954 -0.1115 0.9892 -0.0947 0.9938 0.1109 -0.012
+I|normal_legs|Normal legs|legs|Left Leg,Right Leg
+P|Left Leg|Assets/Meshes/LeftLeg.mesh|1.23 2.258 1.165|-|-|0.9176 0.7216 0.5725|0|SkinPants:0.960|0 0 0 0 0 -1 0 1 0 1 0 0
+P|Right Leg|Assets/Meshes/RightLeg.mesh|1.23 2.258 1.165|-|-|0.9176 0.7216 0.5725|0|SkinPants:0.960|0 0 0 0 0 -1 0 1 0 1 0 0
+I|dolphin_dd|DolphinDD|lower|
+P|Torso|custom/DolphinDD.nmesh|0.66400 1.25000 0.83600|custom/DolphinDD/DolphinDD_BaseColor.png|-|0.63922 0.63529 0.64706|0.00000|Own|0.0000 -0.9500 -0.9500 1 0 0 0 0.17365 0.98481 0 -0.98481 0.17365|Normal=custom/DolphinDD/DolphinDD_Normal.png;Rough=custom/DolphinDD/DolphinDD_Roughness.png;BaseRough=1.0;Roots=Bone.001;Stiffness=0.9;Inertia=0.15;Elasticity=0.2
+I|horse_cock|Horse Cock|lower|
 P|Torso|custom/HorseCock.nmesh|1.24250 1.87500 4.00000|custom/HorseCock/HorseCock_basecolor.png|-|0.63922 0.63529 0.64706|0.00000|Own|0.0000 -0.7000 -1.0000 -1 0 0 0 0.9063 0.4226 0 0.4226 -0.9063|Normal=custom/HorseCock/HorseCock_normal.png;Rough=custom/HorseCock/HorseCock_roughness.png;Mask=custom/HorseCock/HorseCock_mask.png;Veins=custom/HorseCock/HorseCock_veins.png;Wet=custom/HorseCock/HorseCock_wet.png;BaseRough=1.0;Wetness=0.0;Overlay=0.0;Vein=0.3;ShaftColor=0.95,0.03,0.02;SheathColor=0.12,0.05,0.03;VeinColor=0.06,0.06,0.62;Roots=DEF-Penis_Main;Stiffness=0.30;Elasticity=0.50;Inertia=0.90;Damping=0.20
 I|knstyle2|KnStyle2|lower|
 P|Torso|Assets/Meshes/Character/Male/Orbs.mesh|0.6361 0.7322 0.4548|-|-|0.9176 0.7216 0.5725|0|Skin|-0.0249 -1.3241 -0.4937 1 0 0 0 1 0 0 0 1
