@@ -739,11 +739,13 @@
       var tg = sel("Tag", [["", "No tag"]].concat(d.tags.map(function (t) { return [t, TAG[t] || t]; })));
       var mx = sel("Max players", d.maxes.map(function (m) { return [String(m), m + " players"]; })); mx.value = "20";
       var pv = el("label", "check"); var cb = el("input"); cb.type = "checkbox"; pv.appendChild(cb); pv.appendChild(document.createTextNode(" Friends only (only your friends see it and can join)")); f.appendChild(pv);
+      var so = null;
+      if (d.canSolo) { var sl = el("label", "check"); so = el("input"); so.type = "checkbox"; sl.appendChild(so); sl.appendChild(document.createTextNode(" Solo (only you, nobody can see or join it)")); f.appendChild(sl); }
       f.appendChild(el("p", "hint", "Your server closes as soon as you leave it."));
       var go = el("button", "btn primary", "Create and join"); go.type = "submit"; f.appendChild(go);
       f.addEventListener("submit", function (e) {
         e.preventDefault(); go.disabled = true;
-        api.createServer({ name: nm.value, tag: tg.value, max: Number(mx.value), private: cb.checked }).then(function (r) { location.href = gameLink(r.id); }, function (x) { go.disabled = false; N.toast(x.message); });
+        api.createServer({ name: nm.value, tag: tg.value, max: Number(mx.value), private: cb.checked, solo: !!(so && so.checked) }).then(function (r) { location.href = gameLink(r.id); }, function (x) { go.disabled = false; N.toast(x.message); });
       });
       host.appendChild(box);
     }
@@ -751,7 +753,7 @@
       var r = el("div", "srv-row" + (isMain ? " main" : " vip"));
       var info = el("div", "srv-info"); var t = el("div", "srv-title");
       t.appendChild(el("strong", "", isMain ? "Main server" : s.name));
-      if (!isMain) { t.appendChild(el("span", "badge vip", "VIP")); if (s.private) { t.appendChild(el("span", "badge", "friends only")); } if (s.tag && TAG[s.tag]) { t.appendChild(el("span", "srv-tag", TAG[s.tag])); } }
+      if (!isMain) { t.appendChild(el("span", "badge vip", "VIP")); if (s.solo) { t.appendChild(el("span", "badge", "solo")); } else if (s.private) { t.appendChild(el("span", "badge", "friends only")); } if (s.tag && TAG[s.tag]) { t.appendChild(el("span", "srv-tag", TAG[s.tag])); } }
       info.appendChild(t);
       if (!isMain) { var h = el("p", "srv-host"); h.appendChild(document.createTextNode("hosted by ")); var a = el("a", "", s.host); a.href = "player.html?name=" + encodeURIComponent(s.host); a.style.color = "hsl(" + (s.hostHue == null ? 260 : s.hostHue) + " 80% 75%)"; h.appendChild(a); info.appendChild(h); }
       else { info.appendChild(el("p", "srv-host", "Up to 10 players")); }
