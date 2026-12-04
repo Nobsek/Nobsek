@@ -52,6 +52,12 @@
     if (navigator.clipboard && navigator.clipboard.writeText) { return navigator.clipboard.writeText(text).then(function () { toast("Copied"); }, function () { toast("Press Ctrl+C to copy"); }); }
     toast("Press Ctrl+C to copy"); return Promise.resolve();
   }
+  /* visit count for the owner's stats: a random id kept in this browser, nothing personal */
+  if (api && !api.demo && api.visit) {
+    var vid = remember("nobsek-vid");
+    if (!vid || !/^[a-z0-9]{16,40}$/.test(vid)) { vid = ""; for (var vi = 0; vi < 24; vi++) { vid += "abcdefghijklmnopqrstuvwxyz0123456789".charAt(Math.floor(Math.random() * 36)); } remember("nobsek-vid", vid); }
+    api.visit(vid).catch(function () { /* stats only */ });
+  }
   window.N = { $: $, $$: $$, el: el, ago: ago, avatar: avatar, fillAvatar: fillAvatar, badges: badges, toast: toast, go: go, copy: copy, cfg: cfg, remember: remember, me: null };
 
   var NAV = [["play.html", "Play", "play"], ["match.html", "Match", "match"], ["messages.html", "Messages", "messages"], ["players.html", "Players", "players"], ["vip.html", "VIP", "vip"], ["updates.html", "Updates", "updates"], ["faq.html", "FAQ", "faq"]];
@@ -104,6 +110,11 @@
       var login = el("a", "btn primary", "Sign in"); login.href = "auth.html";
       acct.appendChild(login);
     }
+    if (cfg.links.discord) { // Discord, bien visible dans l'en-tete de chaque page
+      var dc = el("a", "btn discord"); dc.href = cfg.links.discord; dc.target = "_blank"; dc.rel = "noopener"; dc.title = "Join our Discord";
+      dc.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 5.3A17 17 0 0015.4 4l-.5 1a15.7 15.7 0 00-5.8 0L8.6 4a17 17 0 00-4.2 1.3C1.7 9.3 1 13.2 1.3 17a17 17 0 005.2 2.6l1.1-1.8c-.6-.2-1.2-.5-1.7-.8l.4-.3a12.2 12.2 0 0011.4 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 005.2-2.6c.4-4.4-.7-8.3-3.1-11.7zM8.7 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>';
+      dc.appendChild(el("span", "", "Discord")); acct.insertBefore(dc, acct.firstChild);
+    }
     bar.appendChild(acct); head.appendChild(bar); top.appendChild(head);
     document.body.insertBefore(top, document.body.firstChild);
 
@@ -154,3 +165,4 @@
     if (NEEDS_ACCOUNT[page] && !me) { document.dispatchEvent(new CustomEvent("nobsek-signedout")); }
   });
 })();
+

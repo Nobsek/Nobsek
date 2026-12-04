@@ -48,13 +48,14 @@
       chat: '<path d="M4 5h16v11H9l-5 4z"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
       people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6"/><path d="M16 5a3.5 3.5 0 010 7M18 14c2.5.6 3.5 2.6 3.5 6"/>',
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+      discord: '<path d="M19.6 5.3A17 17 0 0015.4 4l-.5 1a15.7 15.7 0 00-5.8 0L8.6 4a17 17 0 00-4.2 1.3C1.7 9.3 1 13.2 1.3 17a17 17 0 005.2 2.6l1.1-1.8c-.6-.2-1.2-.5-1.7-.8l.4-.3a12.2 12.2 0 0011.4 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 005.2-2.6c.4-4.4-.7-8.3-3.1-11.7z" fill="currentColor" stroke="none"/>',
       link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'
     };
     var T = [["play.html", "play", "Play", "Jump in the game", "pink"], ["match.html", "match", "Match", "Accept or refuse profiles", "red"],
       ["messages.html", "chat", "Messages", "Chat rooms with other players", ""], ["players.html", "search", "Players", "Look somebody up", ""]];
     if (me) { T.push(["friends.html", "people", "Friends", "Your friends and requests", ""], ["player.html?name=" + encodeURIComponent(me.username), "user", "Your profile", "Picture, description, who you are", ""]); }
     T.push(["vip.html", "star", "VIP and coins", "Daily coins, shop, supporter perks", ""]);
-    if (cfg.links.discord) { T.push([cfg.links.discord, "link", "Discord", "News and events", ""]); }
+    if (cfg.links.discord) { T.push([cfg.links.discord, "discord", "Discord", "Join the community: news and events", "blurple"]); }
     T.forEach(function (d) {
       var a = el("a", "tile " + d[4]); a.href = d[0]; if (/^https?:/.test(d[0])) { a.target = "_blank"; a.rel = "noopener"; }
       var ic = el("span", "ico"); ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[d[1]] + "</svg>"; a.appendChild(ic);

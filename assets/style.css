@@ -582,3 +582,11 @@ a.friends-head:hover { color: #c4b5fd; }
 .admin-notes { margin: 22px 0 28px; }
 .admin-notes .textarea { width: 100%; min-height: 220px; resize: vertical; }
 .admin-notes .actions-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+
+
+/* Discord button in the header (every page) */
+.btn.discord { background: #5865f2; border-color: transparent; color: #fff; padding: 0 16px; }
+.btn.discord:hover { background: #4752c4; }
+.btn.discord svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+.tile .ico svg path[fill="currentColor"] { stroke: none; }
+@media (max-width: 560px) { .acct > a.btn.discord { padding: 0 11px; } .btn.discord span { display: none; } }

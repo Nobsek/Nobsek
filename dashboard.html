@@ -313,8 +313,14 @@ function statsView(){
       kpi('Deleted their account, 30 days',left30.filter(x=>x.kind==='left').length),
       kpi('Removed by you, 30 days',left30.filter(x=>x.kind==='removed').length),
       kpi('Banned',s.banned)),
+    s.visits&&h('div',{class:'kpis',style:'margin-top:12px'},
+      kpi('Visitors',s.visits.visitors),
+      kpi('New visitors, 24 h',s.visits.day),
+      kpi('New visitors, 7 days',s.visits.week),
+      kpi('Page views',s.visits.views),
+      kpi('Visitors who created an account',s.visits.signedUp,s.visits.visitors?Math.round(s.visits.signedUp/s.visits.visitors*100)+'%':null,s.visits.signedUp?'up':null)),
     h('div',{style:'margin-top:18px'},chart({pts,min:0,max,unit:' accounts',label:'Accounts by day',first:start,area:true})),
-    h('p',{class:'note'},'Deletions are counted from 30 Nov 2026, when tracking started.'));
+    h('p',{class:'note'},'Deletions are counted from 30 Nov 2026, when tracking started.'+(s.visits?' Visitors are counted from '+(s.visits.since?new Date(s.visits.since).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'today')+', one per browser; members already signed up are left out.':'')));
 }
 
 /* ---------- settings & new tab ---------- */

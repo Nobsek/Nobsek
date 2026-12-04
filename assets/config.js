@@ -2,7 +2,7 @@
 // A link left empty ("") hides its button everywhere on the site.
 window.NOBSEK = {
   links: {
-    discord: "",  // your Discord invite, e.g. "https://discord.gg/xxxxxx"
+    discord: "https://discord.gg/bDpBFKc7Hq",  // your Discord invite, e.g. "https://discord.gg/xxxxxx"
     patreon: ""   // later, for supporters
   },
   api: "https://nobsek-api.nobsek.workers.dev", // the server (Cloudflare Worker) address, e.g. "https://nobsek-api.YOURNAME.workers.dev". Empty = demo mode

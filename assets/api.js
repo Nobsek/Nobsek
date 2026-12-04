@@ -23,7 +23,8 @@
   window.NobsekAPI = {
     demo: false, ROLES: demo.ROLES || ["player", "vip", "mod", "admin", "owner"], SHOP: demo.SHOP || [], ROOMS: demo.ROOMS || [],
     me: function () { return token() ? call("GET", "/api/me") : Promise.resolve(null); },
-    register: function (f) { return call("POST", "/api/register", f).then(function (d) { setToken(d.token); return d.user; }); },
+    visit: function (vid) { return call("POST", "/api/visit", { vid: vid }); },
+    register: function (f) { var v = null; try { v = localStorage.getItem("nobsek-vid"); } catch (e) { /* ignore */ } if (v) { f = Object.assign({ vid: v }, f); } return call("POST", "/api/register", f).then(function (d) { setToken(d.token); return d.user; }); },
     login: function (f) { return call("POST", "/api/login", f).then(function (d) { setToken(d.token); return d.user; }); },
     logout: function () { var p = token() ? call("POST", "/api/logout", {}).catch(function () { return null; }) : Promise.resolve(); return p.then(function () { setToken(null); return true; }); },
     deleteAccount: function (password) { return call("POST", "/api/account/delete", { password: password }).then(function () { setToken(null); return true; }); },
