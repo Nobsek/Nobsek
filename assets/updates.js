@@ -6,6 +6,17 @@ window.NOBSEK_UPDATES = {
   next: [],
   entries: [
     {
+      date: "2026-12-04",
+      title: "40 new animations and any accessory",
+      blurb: "Lots of new scenes to play, and you can now load any accessory on your character.",
+      new: [
+        "40 new animations to play in scenes.",
+        "Load any accessory: in Customize, Accessories, paste an item ID or link in \"Add an item by ID\"."
+      ],
+      tweaks: [],
+      fixes: []
+    },
+    {
       date: "2026-12-01",
       title: "Free profile banners",
       blurb: "Every player can now put a banner on their profile, for free.",
