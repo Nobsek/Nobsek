@@ -10,6 +10,22 @@
     { id: "vip30", name: "VIP, 30 days", price: 1000, text: "A VIP badge and a gold name for a month.", days: 30 },
     { id: "color", name: "Name colour", price: 150, text: "Pick the colour of your name on the site.", perk: "color" }
   ];
+  // profile cosmetics (same ids and prices as the server); tier "gold" = the pricier shiny ones
+  var COSMETICS = [
+    { id: "ring_silver", slot: "ring", name: "Silver ring", price: 50, text: "A clean silver band around your picture." },
+    { id: "ring_pink", slot: "ring", name: "Pink glow ring", price: 75, text: "A soft pink glow around your picture." },
+    { id: "ring_rainbow", slot: "ring", name: "Rainbow ring", price: 125, text: "A spinning rainbow around your picture." },
+    { id: "ring_gold", slot: "ring", name: "Gold ring", price: 175, text: "A shining gold ring around your picture.", tier: "gold" },
+    { id: "frame_silver", slot: "frame", name: "Silver outline", price: 60, text: "A silver outline around your profile card." },
+    { id: "frame_neon", slot: "frame", name: "Neon outline", price: 100, text: "A glowing blue and pink outline." },
+    { id: "frame_rainbow", slot: "frame", name: "Rainbow outline", price: 150, text: "A rainbow that turns around your card." },
+    { id: "frame_gold", slot: "frame", name: "Gold outline", price: 200, text: "A gold outline with a warm glow.", tier: "gold" },
+    { id: "bg_night", slot: "bg", name: "Night sky", price: 60, text: "Stars behind your whole profile page." },
+    { id: "bg_sunset", slot: "bg", name: "Sunset", price: 80, text: "A purple to orange sunset behind your page." },
+    { id: "bg_aurora", slot: "bg", name: "Aurora", price: 100, text: "Slowly moving northern lights behind your page." },
+    { id: "bg_gold", slot: "bg", name: "Gold", price: 125, text: "A rich moving gold background.", tier: "gold" },
+    { id: "bg_custom", slot: "bg", name: "Your own background", price: 150, text: "Put your own picture or GIF behind your profile page.", tier: "gold" }
+  ];
   var ROOMS = [
     { id: "general", name: "General", about: "Say hello" },
     { id: "vip", name: "VIP lounge", about: "Supporters only", vip: true }
@@ -53,7 +69,7 @@
   function note(u, text, amount) { u.ledger.unshift({ at: now(), text: text, amount: amount }); u.ledger = u.ledger.slice(0, 40); }
 
   var api = {
-    demo: true, ROLES: ROLES, SHOP: SHOP, ROOMS: ROOMS,
+    demo: true, ROLES: ROLES, SHOP: SHOP, COSMETICS: COSMETICS, ROOMS: ROOMS,
     me: function () { return guard(function () { var m = current(load()); return m ? clean(m) : null; }); },
     register: function (f) {
       return guard(function () {

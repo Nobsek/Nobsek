@@ -590,3 +590,52 @@ a.friends-head:hover { color: #c4b5fd; }
 .btn.discord svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
 .tile .ico svg path[fill="currentColor"] { stroke: none; }
 @media (max-width: 560px) { .acct > a.btn.discord { padding: 0 11px; } .btn.discord span { display: none; } }
+
+/* ---------- profile cosmetics (bought with coins in the VIP shop) ---------- */
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes cos-spin { to { --spin: 360deg; } }
+@keyframes cos-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes cos-shine { 0%, 100% { filter: drop-shadow(0 0 3px rgba(255, 205, 80, 0.55)); } 50% { filter: drop-shadow(0 0 9px rgba(255, 215, 100, 0.95)); } }
+/* picture ring: a band around the round picture */
+.avatar[class*="ring_"]::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; padding: 3px; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.avatar.big[class*="ring_"]::before, .avatar.mid[class*="ring_"]::before { inset: -7px; padding: 4px; }
+.avatar.ring_silver::before { background: conic-gradient(from 40deg, #f4f6fb, #9aa3b5, #e9edf5, #8790a3, #f4f6fb); }
+.avatar.ring_pink::before { background: linear-gradient(135deg, #ff7ac8, #c084fc); filter: drop-shadow(0 0 6px rgba(255, 110, 200, 0.8)); }
+.avatar.ring_rainbow::before { background: conic-gradient(from var(--spin), #ff5f6d, #ffc371, #f9f871, #6ee7a8, #5ab8ff, #a78bfa, #ff5f6d); animation: cos-spin 4s linear infinite; }
+.avatar.ring_gold::before { background: conic-gradient(from var(--spin), #fff3b0, #e6a91c, #fff1a8, #b8860b, #ffe066, #fff3b0); animation: cos-spin 6s linear infinite, cos-shine 2.4s ease-in-out infinite; }
+/* profile card outline */
+.profile { position: relative; }
+.profile[class*="frame_"] { border-color: transparent; }
+.profile[class*="frame_"]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 3;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.profile.frame_silver::before { background: linear-gradient(135deg, #f4f6fb, #8790a3 40%, #e9edf5 60%, #8790a3); }
+.profile.frame_neon { box-shadow: 0 0 22px rgba(56, 189, 248, 0.35), 0 0 40px rgba(236, 72, 153, 0.2); }
+.profile.frame_neon::before { background: linear-gradient(90deg, #38bdf8, #ec4899, #38bdf8); background-size: 200% 100%; animation: cos-shift 4s ease infinite; }
+.profile.frame_rainbow::before { padding: 3px; background: conic-gradient(from var(--spin), #ff5f6d, #ffc371, #f9f871, #6ee7a8, #5ab8ff, #a78bfa, #ff5f6d); animation: cos-spin 6s linear infinite; }
+.profile.frame_gold { box-shadow: 0 0 30px rgba(255, 196, 60, 0.28); }
+.profile.frame_gold::before { padding: 3px; background: conic-gradient(from var(--spin), #fff3b0, #e6a91c, #fff1a8, #b8860b, #ffe066, #8a6410, #fff3b0); animation: cos-spin 8s linear infinite; }
+/* page background of a profile */
+body.pbg { background-attachment: fixed; }
+body.pbg_night, .cos-bg.pbg_night { background: radial-gradient(1.5px 1.5px at 12% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 68% 14%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 42% 64%, #dcd6ff 50%, transparent 51%), radial-gradient(1px 1px at 86% 48%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 24% 82%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 92% 86%, #c7d2fe 50%, transparent 51%), radial-gradient(ellipse at 50% 120%, #2a1f5c, #0a0a1a 65%); background-size: 260px 260px, 300px 300px, 340px 340px, 280px 280px, 320px 320px, 360px 360px, 100% 100%; background-attachment: fixed; }
+body.pbg_sunset, .cos-bg.pbg_sunset { background: linear-gradient(180deg, #2b1055 0%, #7b2d6b 40%, #d9576b 70%, #f6a15b 100%); background-attachment: fixed; }
+body.pbg_aurora, .cos-bg.pbg_aurora { background: linear-gradient(120deg, #06121f, #0d3b3a, #1b6b5a, #3b2a7a, #0b1d3a, #06121f); background-size: 400% 400%; animation: cos-shift 18s ease infinite; background-attachment: fixed; }
+body.pbg_gold, .cos-bg.pbg_gold { background: radial-gradient(ellipse at 30% 0%, rgba(255, 215, 110, 0.35), transparent 55%), linear-gradient(135deg, #1a1206, #3d2a08, #6b4a0e, #2a1c05, #1a1206); background-size: 100% 100%, 300% 300%; animation: cos-shift 14s ease infinite; background-attachment: fixed; }
+body.pbg_custom { background-color: #000; background-size: cover; background-position: center; background-attachment: fixed; }
+body.pbg .profile { background: rgba(21, 20, 35, 0.88); backdrop-filter: blur(6px); }
+/* shop previews */
+.cos-prev { height: 92px; border-radius: var(--r-control); display: grid; place-items: center; background: var(--raised); overflow: hidden; }
+.cos-bg { width: 100%; height: 100%; background-attachment: scroll !important; }
+.cos-card { width: 70%; height: 58px; border-radius: 12px; background: var(--surface); border: 1px solid var(--stroke); }
+.shop-item.tier-gold { border-color: rgba(255, 205, 80, 0.45); background: linear-gradient(160deg, rgba(255, 200, 70, 0.1), var(--surface) 55%); }
+.shop-item .owned-tag { color: var(--positive); font-size: 13px; font-weight: 600; }
+.shop + .label, #cosmetics .label { margin-top: 18px; }
+.cos-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+/* daily coins on the home page */
+.daily-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin: 18px auto 0; padding: 14px 20px; max-width: 520px; border-radius: var(--r-window); border: 1px solid rgba(255, 205, 80, 0.35); background: linear-gradient(135deg, rgba(255, 200, 70, 0.14), rgba(139, 92, 246, 0.12)); }
+.daily-box b { font-size: 22px; }
+.daily-box .muted { margin: 0; }
+/* people who ask their device for less motion: cosmetics stay still */
+@media (prefers-reduced-motion: reduce) {
+  .avatar[class*="ring_"]::before, .profile[class*="frame_"], .profile[class*="frame_"]::before, body.pbg, .cos-bg { animation: none !important; }
+}

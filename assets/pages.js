@@ -42,6 +42,18 @@
     var onB = stat("in game now", true), regB = stat("registered");
     api.stats().then(function (st) { onB.textContent = String(st.playing != null ? st.playing : st.online); regB.textContent = String(st.players); }, function () { /* keep the dashes */ });
     if (!me) { var sg = el("a", "btn big signin", "Sign up / Sign in"); sg.href = "auth.html"; w.appendChild(sg); }
+    if (me && api.wallet) { // daily coins on the main page, where everybody sees them
+      var daily = el("div", "daily-box"); daily.hidden = true; w.appendChild(daily);
+      var drawDaily = function () {
+        api.wallet().then(function (s) {
+          daily.textContent = ""; daily.hidden = false;
+          var t = el("div"); var c = el("b", "", "🪙 " + s.coins); t.appendChild(c); t.appendChild(el("p", "muted", s.canClaim ? "Your daily coins are ready" : "Come back tomorrow for more coins")); daily.appendChild(t);
+          if (s.canClaim) { var cb = el("button", "btn primary", "Claim 25 coins"); cb.type = "button"; cb.addEventListener("click", function () { cb.disabled = true; api.claimDaily().then(function () { N.toast("+25 coins"); drawDaily(); }, function (x) { cb.disabled = false; N.toast(x.message); }); }); daily.appendChild(cb); }
+          var sh = el("a", "btn", "Shop"); sh.href = "vip.html#cosmetics"; daily.appendChild(sh);
+        }, function () { daily.hidden = true; });
+      };
+      drawDaily();
+    }
     var grid = el("div", "tiles"); w.appendChild(grid);
     var ICO = {
       play: '<path d="M7 4l13 8-13 8z"/>', match: '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',
@@ -360,7 +372,12 @@
     if (!name) { head(w, "Players", "Pick a player"); var a = el("a", "btn", "See all players"); a.href = "players.html"; w.appendChild(a); return; }
     function show() { api.player(name).then(function (u) {
       w.textContent = "";
-      var card = el("div", "panel profile"); w.appendChild(card);
+      var cz = u.cos || {}, card = el("div", "panel profile" + (/^frame_[a-z]+$/.test(cz.frame || "") ? " " + cz.frame : "")); w.appendChild(card);
+      document.body.className = document.body.className.replace(/\s*\bpbg\S*/g, ""); document.body.style.backgroundImage = "";
+      if (/^bg_[a-z]+$/.test(cz.bg || "")) { // page background bought in the shop
+        document.body.classList.add("pbg", "p" + cz.bg);
+        if (cz.bg === "bg_custom" && cz.bgUrl) { document.body.style.backgroundImage = "linear-gradient(rgba(8, 8, 15, 0.35), rgba(8, 8, 15, 0.35)), url(\"" + cz.bgUrl + "\")"; }
+      }
       var ban = el("div", "banner"); if (u.banner) { ban.style.backgroundImage = "url(\"" + u.banner + "\")"; ban.classList.add("pic"); } else if (u.perks && u.perks.banner) { ban.style.background = "linear-gradient(120deg, hsl(" + u.hue + " 55% 45%), hsl(" + ((u.hue + 60) % 360) + " 55% 30%))"; } card.appendChild(ban);
       var tr = el("div", "top-row"); var av = N.avatar(u, "big"); tr.appendChild(av); var t = el("div"); var h = el("h2", "", u.username); if (u.vip) { h.style.color = "#ffd666"; } t.appendChild(h);
       var line = el("div"); line.appendChild(N.badges(u)); if (u.seed) { line.appendChild(el("span", "badge example", "example")); } t.appendChild(line); tr.appendChild(t); card.appendChild(tr);
@@ -389,7 +406,7 @@
         /* small menu used by the picture and the banner */
         function sheet(title, items) {
           var d = el("dialog", "report-box edit-sheet"); d.appendChild(el("h3", "", title));
-          items.forEach(function (it) { if (it.nodeType) { d.appendChild(it); return; } var b = el("button", "btn" + (it.danger ? " danger" : ""), it.label); b.type = "button"; b.addEventListener("click", function () { d.close(); d.remove(); it.run(); }); d.appendChild(b); });
+          items.forEach(function (it) { if (it.nodeType) { d.appendChild(it); return; } var b = el("button", "btn" + (it.danger ? " danger" : "") + (it.primary ? " primary" : ""), it.label); b.type = "button"; b.addEventListener("click", function () { d.close(); d.remove(); it.run(); }); d.appendChild(b); });
           var c = el("button", "btn ghost", "Cancel"); c.type = "button"; c.addEventListener("click", function () { d.close(); d.remove(); }); d.appendChild(c);
           d.addEventListener("click", function (e) { if (e.target === d) { d.close(); d.remove(); } });
           document.body.appendChild(d); d.showModal(); return d;
@@ -428,6 +445,40 @@
           ban.addEventListener("click", openBan); ban.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBan(); } });
         }
 
+        if (api.equip) {
+          var cust = el("button", "btn", "✨ Customize"); cust.type = "button"; act.appendChild(cust);
+          cust.addEventListener("click", function () {
+            var owned = (u.perks || {}), list = api.COSMETICS || [], pick = { ring: cz.ring || "", frame: cz.frame || "", bg: cz.bg || "" }, nodes = [];
+            [["ring", "Picture ring"], ["frame", "Card outline"], ["bg", "Page background"]].forEach(function (g) {
+              nodes.push(el("p", "label", g[1])); var row = el("div", "cos-pick"); nodes.push(row);
+              var mine = list.filter(function (c) { return c.slot === g[0] && owned[c.id]; });
+              [{ id: "", name: "None" }].concat(mine).forEach(function (c) {
+                var b = el("button", "chip", c.name); b.type = "button"; b.setAttribute("aria-pressed", String(pick[g[0]] === c.id));
+                b.addEventListener("click", function () { pick[g[0]] = c.id; $(".chip", row).forEach(function (o) { o.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); }); row.appendChild(b);
+              });
+              if (!mine.length) { row.appendChild(el("span", "muted", "Nothing bought yet")); }
+            });
+            if (owned.bg_custom && api.setBackground) {
+              nodes.push({ label: "Upload my own background (picture or GIF)", run: function () {
+                var fi = el("input"); fi.type = "file"; fi.accept = "image/jpeg,image/png,image/webp,image/gif";
+                fi.addEventListener("change", function () {
+                  var file = fi.files && fi.files[0]; if (!file) { return; }
+                  if (file.type === "image/gif") { // a GIF is sent as it is, so it keeps moving
+                    if (file.size > 1400000) { N.toast("This GIF is too big. Keep it under 1.4 MB."); return; }
+                    var rd = new FileReader(); rd.onload = function () { N.toast("Uploading..."); api.setBackground(rd.result).then(function () { N.toast("Background updated"); show(); }, function (x) { N.toast(x.message); }); }; rd.readAsDataURL(file); return;
+                  }
+                  var img = new Image(), url = URL.createObjectURL(file);
+                  img.onload = function () { URL.revokeObjectURL(url); var W = Math.min(1920, img.width), H = Math.round(img.height * W / img.width), cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").drawImage(img, 0, 0, W, H);
+                    var data = cv.toDataURL("image/jpeg", 0.85); if (data.length > 1800000) { data = cv.toDataURL("image/jpeg", 0.6); }
+                    N.toast("Uploading..."); api.setBackground(data).then(function () { N.toast("Background updated"); show(); }, function (x) { N.toast(x.message); }); };
+                  img.onerror = function () { URL.revokeObjectURL(url); N.toast("That picture could not be opened."); }; img.src = url;
+                }); fi.click(); } });
+            }
+            var shopLink = el("a", "btn ghost", "Get more in the shop"); shopLink.href = "vip.html#cosmetics"; nodes.push(shopLink);
+            nodes.push({ label: "Save", primary: true, run: function () { api.equip(pick).then(function () { N.toast("Profile updated"); show(); }, function (x) { N.toast(x.message); }); } });
+            sheet("Customize your profile", nodes);
+          });
+        }
         var form = el("form", "edit-form"); form.appendChild(el("label", "label", "Your description")); var ta = el("textarea", "textarea"); ta.value = u.bio || ""; ta.maxLength = 500; ta.placeholder = "Write whatever you want about yourself"; form.appendChild(ta);
         var cnt = el("p", "hint", ""); cnt.style.textAlign = "right"; cnt.style.margin = "4px 0 0"; form.appendChild(cnt);
         function counter() { cnt.textContent = ta.value.length + " / 500"; } ta.addEventListener("input", counter); counter();
@@ -477,6 +528,7 @@
         ledger.textContent = ""; if (!s.ledger.length) { ledger.appendChild(el("li", "", "Nothing yet")); }
         s.ledger.slice(0, 10).forEach(function (l) { var li = el("li"); li.appendChild(el("span", "", l.text + " · " + N.ago(l.at))); li.appendChild(el("span", l.amount >= 0 ? "plus" : "minus", (l.amount >= 0 ? "+" : "") + l.amount)); ledger.appendChild(li); });
         shop.textContent = "";
+        drawCosmetics(s);
         api.SHOP.forEach(function (it) {
           var c = el("div", "shop-item"); c.appendChild(el("h3", "", it.name)); c.appendChild(el("p", "", it.text)); c.appendChild(el("div", "price", it.price + " coins"));
           var owned = it.perk && s.perks[it.perk]; var buy = el("button", "btn" + (owned ? "" : " primary"), owned ? "Owned" : "Buy"); buy.type = "button"; buy.disabled = !!owned || s.coins < it.price;
@@ -485,6 +537,29 @@
       });
     }
     w.appendChild(el("h3", "", "Shop")); w.lastChild.style.marginTop = "28px"; w.appendChild(shop);
+    var cosWrap = el("div"); cosWrap.id = "cosmetics"; w.appendChild(cosWrap);
+    function drawCosmetics(s) {
+      cosWrap.textContent = ""; if (!(api.COSMETICS || []).length) { return; }
+      cosWrap.appendChild(el("h3", "", "Profile cosmetics")); cosWrap.lastChild.style.marginTop = "28px";
+      cosWrap.appendChild(el("p", "muted", "Make your profile yours. Buy once, then pick what to show with Customize on your profile."));
+      [["ring", "Picture rings"], ["frame", "Card outlines"], ["bg", "Page backgrounds"]].forEach(function (g) {
+        cosWrap.appendChild(el("p", "label", g[1])); var grid = el("div", "shop"); grid.style.marginTop = "8px"; cosWrap.appendChild(grid);
+        api.COSMETICS.filter(function (c) { return c.slot === g[0]; }).forEach(function (it) {
+          var c = el("div", "shop-item" + (it.tier === "gold" ? " tier-gold" : "")), pv = el("div", "cos-prev");
+          if (it.slot === "ring") { pv.appendChild(N.avatar({ username: me.username, hue: me.hue, avatar: me.avatar, cos: { ring: it.id } }, "mid")); }
+          else if (it.slot === "frame") { pv.appendChild(el("div", "cos-card profile " + it.id)); }
+          else if (it.id === "bg_custom") { pv.appendChild(el("span", "muted", "🖼️ Your picture or GIF")); }
+          else { pv.appendChild(el("div", "cos-bg p" + it.id)); }
+          c.appendChild(pv); c.appendChild(el("h3", "", it.name)); c.appendChild(el("p", "", it.text)); c.appendChild(el("div", "price", it.price + " coins"));
+          var owned = s.perks && s.perks[it.id];
+          if (owned) { var go = el("a", "btn", "Owned · Customize"); go.href = "player.html?name=" + encodeURIComponent(me.username); c.appendChild(go); }
+          else { var buy = el("button", "btn primary", s.coins < it.price ? "Need " + (it.price - s.coins) + " more" : "Buy"); buy.type = "button"; buy.disabled = s.coins < it.price;
+            buy.addEventListener("click", function () { if (!confirm("Buy " + it.name + " for " + it.price + " coins?")) { return; } buy.disabled = true; api.buy(it.id).then(function () { N.toast("Bought " + it.name + ". Show it with Customize on your profile."); draw(); }, function (x) { buy.disabled = false; N.toast(x.message); }); }); c.appendChild(buy); }
+          grid.appendChild(c);
+        });
+      });
+      if (location.hash === "#cosmetics" && !drawCosmetics.scrolled) { drawCosmetics.scrolled = true; setTimeout(function () { cosWrap.scrollIntoView(); }, 50); }
+    }
     var sup = el("div", "panel"); sup.appendChild(el("h3", "", "Support Nobsek")); sup.appendChild(el("p", "muted", "Supporters on Patreon get VIP for as long as they support, plus the VIP lounge in Messages."));
     var pb = el(cfg.links.patreon ? "a" : "button", "btn primary", "Become a supporter"); if (cfg.links.patreon) { pb.href = cfg.links.patreon; pb.target = "_blank"; pb.rel = "noopener"; } else { pb.type = "button"; pb.disabled = true; pb.title = "Coming with the server"; } sup.appendChild(pb);
     var hist = el("div", "panel"); hist.appendChild(el("h3", "", "Recent activity")); hist.appendChild(ledger); two.appendChild(sup); two.appendChild(hist); w.appendChild(two);

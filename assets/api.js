@@ -21,7 +21,7 @@
   var enc = encodeURIComponent;
   var demo = window.NobsekAPI || {};
   window.NobsekAPI = {
-    demo: false, ROLES: demo.ROLES || ["player", "vip", "mod", "admin", "owner"], SHOP: demo.SHOP || [], ROOMS: demo.ROOMS || [],
+    demo: false, ROLES: demo.ROLES || ["player", "vip", "mod", "admin", "owner"], SHOP: demo.SHOP || [], COSMETICS: demo.COSMETICS || [], ROOMS: demo.ROOMS || [],
     me: function () { return token() ? call("GET", "/api/me") : Promise.resolve(null); },
     visit: function (vid) { return call("POST", "/api/visit", { vid: vid }); },
     register: function (f) { var v = null; try { v = localStorage.getItem("nobsek-vid"); } catch (e) { /* ignore */ } if (v) { f = Object.assign({ vid: v }, f); } return call("POST", "/api/register", f).then(function (d) { setToken(d.token); return d.user; }); },
@@ -62,6 +62,8 @@
     wallet: function () { return call("GET", "/api/wallet"); },
     claimDaily: function () { return call("POST", "/api/daily", {}); },
     buy: function (id) { return call("POST", "/api/buy", { id: id }); },
+    equip: function (f) { return call("POST", "/api/cosmetics", f); },
+    setBackground: function (dataUrl) { return call("POST", "/api/profile/background", { image: dataUrl }); },
     adminNotes: function () { return call("GET", "/api/admin/notes"); },
     saveAdminNotes: function (text) { return call("POST", "/api/admin/notes", { text: text }); },
     adminUsers: function () { return call("GET", "/api/admin/users"); },

@@ -28,7 +28,8 @@
     }
   }
   function avatar(u, cls) {
-    var a = el("span", "avatar" + (cls ? " " + cls : ""));
+    var ring = u.cos && /^ring_[a-z]+$/.test(u.cos.ring || "") ? " " + u.cos.ring : ""; // ring bought in the shop
+    var a = el("span", "avatar" + (cls ? " " + cls : "") + ring);
     a.style.setProperty("--h", u.hue == null ? 260 : u.hue);
     fillAvatar(a, u);
     return a;
