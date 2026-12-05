@@ -13,12 +13,11 @@ window.NOBSEK = {
   // big announcement: a red box at the top of every page. Empty title = none.
   // Change "id" for a new announcement so everybody sees it again.
   announce: {
-    id: "2026-12-05-quota",
-    title: "Thank you for playing yesterday!",
+    id: "2026-12-05-back",
+    title: "Multiplayer is back!",
     text: [
-      "Yesterday was great. Thank you all for playing!",
-      "So many of you came that the servers hit their limit. I'm fixing it, and making sure the servers can handle more players from now on.",
-      "The game is still open, but multiplayer is down for now. You can't play online with other players until it's fixed."
+      "Thank you all for playing. So many of you came that the servers hit their limit.",
+      "The servers are upgraded now and can handle more players. Multiplayer is back online: come play together!"
     ]
   }
 };
