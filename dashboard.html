@@ -287,10 +287,25 @@ function projectView(id,tab){
   const daily=(tab.tasks||[]).filter(t=>t.repeat);
   const group=(title,count,items)=>h('div',{class:'group'},h('h2',{},title,h('small',{},count)),h('ul',{},items.map(t=>taskItem(id,tab,t))));
   const groups=[...new Set(todo.map(t=>t.cat||''))].map(c=>{const all=list.filter(t=>(t.cat||'')===c),open=todo.filter(t=>(t.cat||'')===c);return group(c||'Tasks',(all.length-open.length)+' / '+all.length,open)});
-  return[id==='nobsek'?statsView():null,chips,headline(id+sel.id,sel.name,p==null?null:roundPct(sel,p),'%',p??0,facts),graph&&h('section',{},graph),
+  return[id==='nobsek'?statsView():null,id==='nobsek'?usageView():null,chips,headline(id+sel.id,sel.name,p==null?null:roundPct(sel,p),'%',p??0,facts),graph&&h('section',{},graph),
     h('section',{},form,daily.length?group('Daily routine',daily.filter(t=>isDone(t)).length+' / '+daily.length+' today',daily):null,groups,list.length&&!todo.length?h('p',{class:'d-empty'},'Milestone complete.'):null),
     done.length?fold('done','Completed ('+done.length+')',h('ul',{},done.map(t=>taskItem(id,tab,t)))):null,
     settings(id,tab)];
+}
+
+/* ---------- Cloudflare free plan, used today (UTC day) ---------- */
+async function loadUsage(){ui.usage={loading:true};try{const r=await fetch(API+'/api/owner/usage',{headers:{Authorization:'Bearer '+token()}});const j=await r.json();ui.usage=j.ok?j.data:{error:j.error||'Error'}}catch{ui.usage={error:'Cannot reach the server.'}}render()}
+function usageView(){
+  const u=ui.usage;
+  if(!u){loadUsage();return null}
+  const title=h('h2',{},'Cloudflare free plan',u.at?h('small',{},'today (UTC), updated '+new Date(u.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})):null,' ',h('button',{class:'link',onclick:()=>{ui.usage=null;render()}},'Refresh'));
+  if(u.loading)return h('section',{},title,h('p',{class:'d-empty'},'Loading…'));
+  if(u.error)return h('section',{},title,h('p',{class:'d-empty'},u.error));
+  if(!u.ready)return h('section',{},title,h('p',{class:'d-empty'},'Not connected yet: the server needs a Cloudflare token (Account Analytics: Read), saved as the secret CF_API_TOKEN.'));
+  const fmt=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e4?Math.round(n/1e3)+'k':String(n);
+  const kpi=(it)=>{const p=Math.round(it.used/it.limit*100);return h('div',{class:'kpi'},h('b',{},fmt(it.used),h('i',{class:p>=80?'down':null},p+'%')),h('span',{},it.label+' · limit '+fmt(it.limit)+' / day'))};
+  return h('section',{},title,h('div',{class:'kpis'},u.items.map(kpi)),
+    h('p',{class:'note'},'Free limits reset every day at 01:00 Paris time (00:00 UTC). Past 100%, the site and the game stop answering until the reset.'));
 }
 
 /* ---------- Nobsek site stats ---------- */
