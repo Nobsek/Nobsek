@@ -466,7 +466,7 @@
               var mine = list.filter(function (c) { return c.slot === g[0] && owned[c.id]; });
               [{ id: "", name: "None" }].concat(mine).forEach(function (c) {
                 var b = el("button", "chip", c.name); b.type = "button"; b.setAttribute("aria-pressed", String(pick[g[0]] === c.id));
-                b.addEventListener("click", function () { pick[g[0]] = c.id; $(".chip", row).forEach(function (o) { o.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); }); row.appendChild(b);
+                b.addEventListener("click", function () { pick[g[0]] = c.id; $$(".chip", row).forEach(function (o) { o.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); }); row.appendChild(b);
               });
               if (!mine.length) { row.appendChild(el("span", "muted", "Nothing bought yet")); }
             });
