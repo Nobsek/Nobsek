@@ -49,7 +49,7 @@
           daily.textContent = ""; daily.hidden = false;
           var t = el("div"); var c = el("b", "", "🪙 " + s.coins); t.appendChild(c); t.appendChild(el("p", "muted", s.canClaim ? "Your daily coins are ready" : "Come back tomorrow for more coins")); daily.appendChild(t);
           if (s.canClaim) { var cb = el("button", "btn primary", "Claim 25 coins"); cb.type = "button"; cb.addEventListener("click", function () { cb.disabled = true; api.claimDaily().then(function () { N.toast("+25 coins"); drawDaily(); }, function (x) { cb.disabled = false; N.toast(x.message); }); }); daily.appendChild(cb); }
-          var sh = el("a", "btn", "Shop"); sh.href = "vip.html#cosmetics"; daily.appendChild(sh);
+          var sh = el("a", "btn", "Shop"); sh.href = "shop.html"; daily.appendChild(sh);
         }, function () { daily.hidden = true; });
       };
       drawDaily();
@@ -66,7 +66,7 @@
     var T = [["play.html", "play", "Play", "Jump in the game", "pink"], ["match.html", "match", "Match", "Accept or refuse profiles", "red"],
       ["messages.html", "chat", "Messages", "Chat rooms with other players", ""], ["players.html", "search", "Players", "Look somebody up", ""]];
     if (me) { T.push(["friends.html", "people", "Friends", "Your friends and requests", ""], ["player.html?name=" + encodeURIComponent(me.username), "user", "Your profile", "Picture, description, who you are", ""]); }
-    T.push(["vip.html", "star", "VIP and coins", "Daily coins, shop, supporter perks", ""]);
+    T.push(["shop.html", "star", "Shop", "Perks and profile cosmetics", ""], ["vip.html", "star", "VIP and coins", "Your coins and supporter perks", ""]);
     if (cfg.links.discord) { T.push([cfg.links.discord, "discord", "Discord", "Join the community: news and events", "blurple"]); }
     T.forEach(function (d) {
       var a = el("a", "tile " + d[4]); a.href = d[0]; if (/^https?:/.test(d[0])) { a.target = "_blank"; a.rel = "noopener"; }
@@ -486,7 +486,7 @@
                   img.onerror = function () { URL.revokeObjectURL(url); N.toast("That picture could not be opened."); }; img.src = url;
                 }); fi.click(); } });
             }
-            var shopLink = el("a", "btn ghost", "Get more in the shop"); shopLink.href = "vip.html#cosmetics"; nodes.push(shopLink);
+            var shopLink = el("a", "btn ghost", "Get more in the shop"); shopLink.href = "shop.html#cosmetics"; nodes.push(shopLink);
             nodes.push({ label: "Save", primary: true, run: function () { api.equip(pick).then(function () { N.toast("Profile updated"); show(); }, function (x) { N.toast(x.message); }); } });
             sheet("Customize your profile", nodes);
           });
@@ -527,18 +527,39 @@
   };
 
   /* VIP + COINS */
+  function coinBar(bal, s, draw) { // coins, daily claim and VIP badge (VIP page and Shop page)
+    bal.textContent = ""; var b = el("div"); b.appendChild(el("b", "", String(s.coins))); b.appendChild(el("p", "muted", "coins")); b.lastChild.style.margin = "0"; bal.appendChild(b);
+    var claim = el("button", "btn primary", s.canClaim ? "Claim 25 daily coins" : "Come back tomorrow"); claim.type = "button"; claim.disabled = !s.canClaim; claim.addEventListener("click", function () { api.claimDaily().then(function () { N.toast("+25 coins"); draw(); }, function (x) { N.toast(x.message); }); }); bal.appendChild(claim);
+    if (s.vip) { var v = el("span", "badge vip", s.role !== "player" ? s.role : "VIP until " + new Date(s.vipUntil).toLocaleDateString("en-US", { month: "short", day: "numeric" })); bal.appendChild(v); }
+  }
   P.vip = function (me) {
     var w = section(); head(w, "VIP and coins", "Coins and perks", "Earn coins every day and spend them on perks. Supporters get VIP through Patreon.");
     if (!me) { signedOutNotice(w, "Sign in to see your coins and the shop."); return; }
     var bal = el("div", "balance"); w.appendChild(bal);
-    var shop = el("div", "shop"); var two = el("div", "two"); var ledger = el("ul", "ledger");
+    var go = el("a", "btn", "Open the shop"); go.href = "shop.html"; go.style.marginTop = "16px"; w.appendChild(go);
+    var two = el("div", "two"); var ledger = el("ul", "ledger");
     function draw() {
       api.wallet().then(function (s) {
-        bal.textContent = ""; var b = el("div"); b.appendChild(el("b", "", String(s.coins))); b.appendChild(el("p", "muted", "coins")); b.lastChild.style.margin = "0"; bal.appendChild(b);
-        var claim = el("button", "btn primary", s.canClaim ? "Claim 25 daily coins" : "Come back tomorrow"); claim.type = "button"; claim.disabled = !s.canClaim; claim.addEventListener("click", function () { api.claimDaily().then(function () { N.toast("+25 coins"); draw(); }, function (x) { N.toast(x.message); }); }); bal.appendChild(claim);
-        if (s.vip) { var v = el("span", "badge vip", s.role !== "player" ? s.role : "VIP until " + new Date(s.vipUntil).toLocaleDateString("en-US", { month: "short", day: "numeric" })); bal.appendChild(v); }
+        coinBar(bal, s, draw);
         ledger.textContent = ""; if (!s.ledger.length) { ledger.appendChild(el("li", "", "Nothing yet")); }
         s.ledger.slice(0, 10).forEach(function (l) { var li = el("li"); li.appendChild(el("span", "", l.text + " · " + N.ago(l.at))); li.appendChild(el("span", l.amount >= 0 ? "plus" : "minus", (l.amount >= 0 ? "+" : "") + l.amount)); ledger.appendChild(li); });
+      });
+    }
+    var sup = el("div", "panel"); sup.appendChild(el("h3", "", "Support Nobsek")); sup.appendChild(el("p", "muted", "Supporters on Patreon get VIP for as long as they support, plus the VIP lounge in Messages."));
+    var pb = el(cfg.links.patreon ? "a" : "button", "btn primary", "Become a supporter"); if (cfg.links.patreon) { pb.href = cfg.links.patreon; pb.target = "_blank"; pb.rel = "noopener"; } else { pb.type = "button"; pb.disabled = true; pb.title = "Coming with the server"; } sup.appendChild(pb);
+    var hist = el("div", "panel"); hist.appendChild(el("h3", "", "Recent activity")); hist.appendChild(ledger); two.appendChild(sup); two.appendChild(hist); two.style.marginTop = "28px"; w.appendChild(two);
+    draw();
+  };
+
+  /* SHOP */
+  P.shop = function (me) {
+    var w = section(); head(w, "Shop", "Spend your coins", "Perks and profile cosmetics. Earn coins every day on the main page.");
+    if (!me) { signedOutNotice(w, "Sign in to see your coins and the shop."); return; }
+    var bal = el("div", "balance"); w.appendChild(bal);
+    var shop = el("div", "shop");
+    function draw() {
+      api.wallet().then(function (s) {
+        coinBar(bal, s, draw);
         shop.textContent = "";
         drawCosmetics(s);
         api.SHOP.forEach(function (it) {
@@ -572,9 +593,6 @@
       });
       if (location.hash === "#cosmetics" && !drawCosmetics.scrolled) { drawCosmetics.scrolled = true; setTimeout(function () { cosWrap.scrollIntoView(); }, 50); }
     }
-    var sup = el("div", "panel"); sup.appendChild(el("h3", "", "Support Nobsek")); sup.appendChild(el("p", "muted", "Supporters on Patreon get VIP for as long as they support, plus the VIP lounge in Messages."));
-    var pb = el(cfg.links.patreon ? "a" : "button", "btn primary", "Become a supporter"); if (cfg.links.patreon) { pb.href = cfg.links.patreon; pb.target = "_blank"; pb.rel = "noopener"; } else { pb.type = "button"; pb.disabled = true; pb.title = "Coming with the server"; } sup.appendChild(pb);
-    var hist = el("div", "panel"); hist.appendChild(el("h3", "", "Recent activity")); hist.appendChild(ledger); two.appendChild(sup); two.appendChild(hist); w.appendChild(two);
     draw();
   };
 

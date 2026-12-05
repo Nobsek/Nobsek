@@ -61,7 +61,7 @@
   }
   window.N = { $: $, $$: $$, el: el, ago: ago, avatar: avatar, fillAvatar: fillAvatar, badges: badges, toast: toast, go: go, copy: copy, cfg: cfg, remember: remember, me: null };
 
-  var NAV = [["play.html", "Play", "play"], ["match.html", "Match", "match"], ["messages.html", "Messages", "messages"], ["players.html", "Players", "players"], ["vip.html", "VIP", "vip"], ["updates.html", "Updates", "updates"], ["faq.html", "FAQ", "faq"]];
+  var NAV = [["play.html", "Play", "play"], ["match.html", "Match", "match"], ["messages.html", "Messages", "messages"], ["players.html", "Players", "players"], ["shop.html", "Shop", "shop"], ["vip.html", "VIP", "vip"], ["updates.html", "Updates", "updates"], ["faq.html", "FAQ", "faq"]];
 
   function build(me) {
     N.me = me;
@@ -91,6 +91,7 @@
       function item(text, href) { var a = el("a", "", text); a.href = href; menu.appendChild(a); }
       item("My profile", "player.html?name=" + encodeURIComponent(me.username));
       item("Friends", "friends.html");
+      item("Shop", "shop.html");
       item("VIP and coins", "vip.html");
       if (api.reports && (me.role === "mod" || me.role === "admin" || me.role === "owner")) {
         item("Reports", "reports.html"); var rep = menu.lastChild;
