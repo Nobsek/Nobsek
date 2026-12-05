@@ -362,8 +362,20 @@
     var w = section(); head(w, "Players", "Find players", "Everyone who registered on Nobsek.");
     var tools = el("div", "tools"); var inp = el("input", "input"); inp.type = "search"; inp.placeholder = "Search by username"; inp.setAttribute("aria-label", "Search players"); tools.appendChild(inp); w.appendChild(tools);
     var grid = el("div", "people"); w.appendChild(grid);
-    function draw() { api.players(inp.value).then(function (us) { grid.textContent = ""; if (!us.length) { grid.appendChild(el("p", "muted", "No player with that name.")); } us.forEach(function (u) { grid.appendChild(personCard(u)); }); }); }
-    inp.addEventListener("input", draw); draw();
+    var count = el("p", "muted"); tools.appendChild(count); api.stats().then(function (st) { count.textContent = st.players + " players registered"; }, function () { /* no count */ });
+    var more = el("button", "btn", "Show more"); more.type = "button"; more.hidden = true; more.style.marginTop = "16px"; w.appendChild(more);
+    var shown = 0, ask = 0;
+    function draw(add) {
+      var term = inp.value, mine = ++ask; more.disabled = true;
+      api.players(term, add ? shown : 0).then(function (us) {
+        if (mine !== ask) { return; } // an older search came back late
+        if (!add) { grid.textContent = ""; shown = 0; }
+        if (!us.length && !shown) { grid.appendChild(el("p", "muted", "No player with that name.")); }
+        us.forEach(function (u) { grid.appendChild(personCard(u)); }); shown += us.length;
+        more.hidden = us.length < 60; more.disabled = false; // a full page: there may be more
+      }, function (x) { more.disabled = false; N.toast(x.message); });
+    }
+    inp.addEventListener("input", function () { draw(false); }); more.addEventListener("click", function () { draw(true); }); draw(false);
   };
 
   /* ONE PLAYER */
