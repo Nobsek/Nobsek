@@ -18,7 +18,7 @@ window.NOBSEK = {
     title: "Multiplayer is back!",
     text: [
       "Thank you all for playing. So many of you came that the servers hit their limit.",
-      "The servers are upgraded now and can handle more players. Multiplayer is back online: come play together!"
+      "The servers are upgraded now and can handle more players. Multiplayer is back online."
     ]
   }
 };
