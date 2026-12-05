@@ -63,6 +63,8 @@
     claimDaily: function () { return call("POST", "/api/daily", {}); },
     buy: function (id) { return call("POST", "/api/buy", { id: id }); },
     equip: function (f) { return call("POST", "/api/cosmetics", f); },
+    patreonStart: function () { return call("GET", "/api/patreon/start"); },
+    patreonUnlink: function () { return call("POST", "/api/patreon/unlink", {}); },
     setBackground: function (dataUrl) { return call("POST", "/api/profile/background", { image: dataUrl }); },
     adminNotes: function () { return call("GET", "/api/admin/notes"); },
     saveAdminNotes: function (text) { return call("POST", "/api/admin/notes", { text: text }); },

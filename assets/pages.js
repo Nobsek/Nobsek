@@ -48,7 +48,7 @@
         api.wallet().then(function (s) {
           daily.textContent = ""; daily.hidden = false;
           var t = el("div"); var c = el("b", "", "🪙 " + s.coins); t.appendChild(c); t.appendChild(el("p", "muted", s.canClaim ? "Your daily coins are ready" : "Come back tomorrow for more coins")); daily.appendChild(t);
-          if (s.canClaim) { var cb = el("button", "btn primary", "Claim 25 coins"); cb.type = "button"; cb.addEventListener("click", function () { cb.disabled = true; api.claimDaily().then(function () { N.toast("+25 coins"); drawDaily(); }, function (x) { cb.disabled = false; N.toast(x.message); }); }); daily.appendChild(cb); }
+          if (s.canClaim) { var cb = el("button", "btn primary", "Claim " + (s.daily || 25) + " coins"); cb.type = "button"; cb.addEventListener("click", function () { cb.disabled = true; api.claimDaily().then(function () { N.toast("+" + (s.daily || 25) + " coins"); drawDaily(); }, function (x) { cb.disabled = false; N.toast(x.message); }); }); daily.appendChild(cb); }
           var sh = el("a", "btn", "Shop"); sh.href = "shop.html"; daily.appendChild(sh);
         }, function () { daily.hidden = true; });
       };
@@ -529,7 +529,7 @@
   /* VIP + COINS */
   function coinBar(bal, s, draw) { // coins, daily claim and VIP badge (VIP page and Shop page)
     bal.textContent = ""; var b = el("div"); b.appendChild(el("b", "", String(s.coins))); b.appendChild(el("p", "muted", "coins")); b.lastChild.style.margin = "0"; bal.appendChild(b);
-    var claim = el("button", "btn primary", s.canClaim ? "Claim 25 daily coins" : "Come back tomorrow"); claim.type = "button"; claim.disabled = !s.canClaim; claim.addEventListener("click", function () { api.claimDaily().then(function () { N.toast("+25 coins"); draw(); }, function (x) { N.toast(x.message); }); }); bal.appendChild(claim);
+    var claim = el("button", "btn primary", s.canClaim ? "Claim " + (s.daily || 25) + " daily coins" : "Come back tomorrow"); claim.type = "button"; claim.disabled = !s.canClaim; claim.addEventListener("click", function () { api.claimDaily().then(function () { N.toast("+" + (s.daily || 25) + " coins"); draw(); }, function (x) { N.toast(x.message); }); }); bal.appendChild(claim);
     if (s.vip) { var v = el("span", "badge vip", s.role !== "player" ? s.role : "VIP until " + new Date(s.vipUntil).toLocaleDateString("en-US", { month: "short", day: "numeric" })); bal.appendChild(v); }
   }
   P.vip = function (me) {
@@ -543,10 +543,36 @@
         coinBar(bal, s, draw);
         ledger.textContent = ""; if (!s.ledger.length) { ledger.appendChild(el("li", "", "Nothing yet")); }
         s.ledger.slice(0, 10).forEach(function (l) { var li = el("li"); li.appendChild(el("span", "", l.text + " · " + N.ago(l.at))); li.appendChild(el("span", l.amount >= 0 ? "plus" : "minus", (l.amount >= 0 ? "+" : "") + l.amount)); ledger.appendChild(li); });
+        drawSupport(s);
       });
     }
-    var sup = el("div", "panel"); sup.appendChild(el("h3", "", "Support Nobsek")); sup.appendChild(el("p", "muted", "Supporters on Patreon get VIP for as long as they support, plus the VIP lounge in Messages."));
-    var pb = el(cfg.links.patreon ? "a" : "button", "btn primary", "Become a supporter"); if (cfg.links.patreon) { pb.href = cfg.links.patreon; pb.target = "_blank"; pb.rel = "noopener"; } else { pb.type = "button"; pb.disabled = true; pb.title = "Coming with the server"; } sup.appendChild(pb);
+    var sup = el("div", "panel");
+    function drawSupport(s) { // Patreon: what supporters get, and linking the player's Patreon account
+      sup.textContent = ""; sup.appendChild(el("h3", "", "Support Nobsek"));
+      sup.appendChild(el("p", "muted", "Support Nobsek on Patreon. For as long as you support, you get:"));
+      var ul = el("ul", "perk-list");
+      [["Supporter (5 €)", "50 coins a day instead of 25, a Supporter badge, VIP and the VIP lounge"],
+        ["Supporter+", "75 coins a day, a Supporter+ badge and the same perks"]].forEach(function (t) { var li = el("li"); li.appendChild(el("b", "", t[0] + ": ")); li.appendChild(document.createTextNode(t[1])); ul.appendChild(li); });
+      sup.appendChild(ul);
+      if (s.supporter) { sup.appendChild(el("p", "perk-on", "You are a " + (s.supporter === "supporter_plus" ? "Supporter+" : "Supporter") + ". Thank you! Renews with each Patreon payment (paid until " + new Date(s.supporterUntil).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ").")); }
+      else if (s.patreon) { sup.appendChild(el("p", "hint", "Your Patreon is linked, but we found no active support for Nobsek. Just paid? Click Check again.")); }
+      var row = el("div", "perk-actions");
+      if (cfg.links.patreon && !s.supporter) { var pb = el("a", "btn primary", "Become a supporter"); pb.href = cfg.links.patreon; pb.target = "_blank"; pb.rel = "noopener"; row.appendChild(pb); }
+      if (api.patreonStart) {
+        var lk = el("button", "btn" + (cfg.links.patreon && !s.supporter ? "" : " primary"), s.patreon ? "Check again" : "Link my Patreon"); lk.type = "button";
+        if (!s.patreonReady) { lk.disabled = true; lk.title = "Coming soon"; }
+        if (s.supporter) { lk.hidden = true; }
+        lk.addEventListener("click", function () { lk.disabled = true; api.patreonStart().then(function (r) { location.href = r.url; }, function (x) { lk.disabled = false; N.toast(x.message); }); });
+        row.appendChild(lk);
+        if (s.patreon) { var un = el("button", "btn ghost", "Unlink Patreon"); un.type = "button"; un.addEventListener("click", function () { if (!confirm("Unlink your Patreon account? Your supporter perks stop until you link it again.")) { return; } api.patreonUnlink().then(function () { N.toast("Patreon unlinked"); draw(); }, function (x) { N.toast(x.message); }); }); row.appendChild(un); }
+      }
+      sup.appendChild(row);
+    }
+    var back = (/[?&]patreon=([a-z]+)/.exec(location.search) || [])[1]; // coming back from Patreon
+    if (back) {
+      N.toast({ linked: "Patreon linked. Thank you for supporting Nobsek!", notpatron: "Patreon linked. No active support for Nobsek found yet.", taken: "That Patreon account is already linked to another Nobsek account.", cancelled: "Patreon linking cancelled.", expired: "The link expired. Try again.", error: "Patreon did not answer. Try again in a minute." }[back] || "Patreon: " + back);
+      try { history.replaceState(null, "", location.pathname); } catch (e) { /* old browser */ }
+    }
     var hist = el("div", "panel"); hist.appendChild(el("h3", "", "Recent activity")); hist.appendChild(ledger); two.appendChild(sup); two.appendChild(hist); two.style.marginTop = "28px"; w.appendChild(two);
     draw();
   };
