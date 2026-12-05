@@ -723,6 +723,7 @@
     var stats = el("div", "srv-stats"); w.appendChild(stats);
     var quick = el("div", "srv-quick"); w.appendChild(quick);
     var host = el("div"); w.appendChild(host);
+    var manage = el("div"); w.appendChild(manage);
     var tags = el("div", "chips srv-tags"); w.appendChild(tags);
     var list = el("div", "srv-list"); w.appendChild(list);
     var filter = "";
@@ -750,44 +751,87 @@
       });
       host.appendChild(box);
     }
+    /* owner: permanent servers (always open, no host) and their max players, main included */
+    function manageBox(d) {
+      manage.textContent = "";
+      if (!d.canManage) { return; }
+      var box = el("details", "panel srv-create"); box.appendChild(el("summary", "", "Manage servers (owner)"));
+      box.appendChild(el("p", "hint", "Permanent servers stay open all the time, nobody needs to host them. Changes apply to the next player who joins."));
+      var all = [{ id: "main", name: "Main server", tag: "", max: d.main.max, count: d.main.count }].concat(d.perm);
+      all.forEach(function (s) {
+        var r = el("div", "srv-perm-row"); r.style.cssText = "display:grid;grid-template-columns:minmax(0,2fr) minmax(70px,1fr) auto;gap:10px;align-items:end;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)";
+        var c1 = el("div"); c1.appendChild(el("label", "label", "Name")); var nm = el("input", "input"); nm.maxLength = 40; nm.value = s.name; if (s.id === "main") { nm.disabled = true; } c1.appendChild(nm); r.appendChild(c1);
+        var c2 = el("div"); c2.appendChild(el("label", "label", "Max players")); var mx = el("input", "input"); mx.type = "number"; mx.min = "1"; mx.max = "100"; mx.value = String(s.max); c2.appendChild(mx); r.appendChild(c2);
+        var c3 = el("div"); c3.style.cssText = "display:flex;gap:6px;align-items:center;flex-wrap:wrap"; c3.appendChild(el("span", "muted", s.count + " playing"));
+        var sv = el("button", "btn primary", "Save"); sv.type = "button"; c3.appendChild(sv);
+        sv.addEventListener("click", function () {
+          sv.disabled = true; var f = { max: Number(mx.value) }; if (s.id !== "main") { f.name = nm.value; }
+          api.permEdit(s.id, f).then(function () { N.toast("Saved."); load(); }, function (x) { sv.disabled = false; N.toast(x.message); });
+        });
+        if (s.id !== "main") {
+          var dl = el("button", "btn", "Delete"); dl.type = "button"; c3.appendChild(dl);
+          dl.addEventListener("click", function () {
+            if (!confirm("Delete the server \"" + s.name + "\"? Players inside stay until they leave, nobody new can join.")) { return; }
+            dl.disabled = true; api.permDelete(s.id).then(function () { N.toast("Server deleted."); load(); }, function (x) { dl.disabled = false; N.toast(x.message); });
+          });
+        }
+        r.appendChild(c3); box.appendChild(r);
+      });
+      var f = el("form"); var h3 = el("h3", "", "New permanent server"); h3.style.marginTop = "18px"; box.appendChild(h3); box.appendChild(f);
+      var row0 = el("div", "srv-create-row"); f.appendChild(row0);
+      var d1 = el("div"); d1.appendChild(el("label", "label", "Name")); var nn = el("input", "input"); nn.maxLength = 40; nn.placeholder = "Server name"; d1.appendChild(nn); row0.appendChild(d1);
+      var d2 = el("div"); d2.appendChild(el("label", "label", "Tag")); var tg = el("select", "select"); [["", "No tag"]].concat(d.tags.map(function (t) { return [t, TAG[t] || t]; })).forEach(function (o) { var op = el("option", "", o[1]); op.value = o[0]; tg.appendChild(op); }); d2.appendChild(tg); row0.appendChild(d2);
+      var d3 = el("div"); d3.appendChild(el("label", "label", "Max players")); var nx = el("input", "input"); nx.type = "number"; nx.min = "1"; nx.max = "100"; nx.value = "20"; d3.appendChild(nx); row0.appendChild(d3);
+      var go = el("button", "btn primary", "Create"); go.type = "submit"; f.appendChild(go);
+      f.addEventListener("submit", function (e) {
+        e.preventDefault(); go.disabled = true;
+        api.permCreate({ name: nn.value, tag: tg.value, max: Number(nx.value) }).then(function () { N.toast("Server created."); box.open = false; load(); }, function (x) { go.disabled = false; N.toast(x.message); });
+      });
+      manage.appendChild(box);
+    }
     function row(s, isMain) {
-      var r = el("div", "srv-row" + (isMain ? " main" : " vip"));
+      var perm = !isMain && s.perm, cap = isMain ? (s.max || 10) : s.max;
+      var r = el("div", "srv-row" + (isMain || perm ? " main" : " vip"));
       var info = el("div", "srv-info"); var t = el("div", "srv-title");
       t.appendChild(el("strong", "", isMain ? "Main server" : s.name));
-      if (!isMain) { t.appendChild(el("span", "badge vip", "VIP")); if (s.solo) { t.appendChild(el("span", "badge", "solo")); } else if (s.private) { t.appendChild(el("span", "badge", "friends only")); } if (s.tag && TAG[s.tag]) { t.appendChild(el("span", "srv-tag", TAG[s.tag])); } }
+      if (perm) { t.appendChild(el("span", "badge", "official")); if (s.tag && TAG[s.tag]) { t.appendChild(el("span", "srv-tag", TAG[s.tag])); } }
+      else if (!isMain) { t.appendChild(el("span", "badge vip", "VIP")); if (s.solo) { t.appendChild(el("span", "badge", "solo")); } else if (s.private) { t.appendChild(el("span", "badge", "friends only")); } if (s.tag && TAG[s.tag]) { t.appendChild(el("span", "srv-tag", TAG[s.tag])); } }
       info.appendChild(t);
-      if (!isMain) { var h = el("p", "srv-host"); h.appendChild(document.createTextNode("hosted by ")); var a = el("a", "", s.host); a.href = "player.html?name=" + encodeURIComponent(s.host); a.style.color = "hsl(" + (s.hostHue == null ? 260 : s.hostHue) + " 80% 75%)"; h.appendChild(a); info.appendChild(h); }
-      else { info.appendChild(el("p", "srv-host", "Up to 10 players")); }
+      if (perm) { info.appendChild(el("p", "srv-host", "Always open, up to " + cap + " players")); }
+      else if (!isMain) { var h = el("p", "srv-host"); h.appendChild(document.createTextNode("hosted by ")); var a = el("a", "", s.host); a.href = "player.html?name=" + encodeURIComponent(s.host); a.style.color = "hsl(" + (s.hostHue == null ? 260 : s.hostHue) + " 80% 75%)"; h.appendChild(a); info.appendChild(h); }
+      else { info.appendChild(el("p", "srv-host", "Up to " + cap + " players")); }
       info.appendChild(faces(s.players, s.count)); r.appendChild(info);
-      r.appendChild(bar(s.count, isMain ? 10 : s.max)); // main server: 10 players max (MAIN_MAX in the API)
-      var full = s.count >= (isMain ? 10 : s.max);
+      r.appendChild(bar(s.count, cap)); // main and permanent servers: max set by the owner
+      var full = s.count >= cap;
       var j = el("a", "btn " + (full ? "" : "primary"), full ? "Full" : "Join"); if (full) { j.classList.add("off"); } else { j.href = gameLink(isMain ? "main" : s.id); }
       r.appendChild(j);
       return r;
     }
     function draw(d) {
-      var total = d.main.count + d.servers.reduce(function (n, s) { return n + s.count; }, 0);
+      d.perm = (d.perm || []).map(function (p) { p.perm = true; return p; });
+      var total = d.main.count + d.perm.reduce(function (n, s) { return n + s.count; }, 0) + d.servers.reduce(function (n, s) { return n + s.count; }, 0);
       stats.textContent = "";
-      [["pink", total, "playing now"], ["green", 1 + d.servers.length, "servers up"], ["gold", d.servers.filter(function (s) { return s.count < s.max; }).length, "VIP servers with room"]].forEach(function (x) { var c = el("div", "srv-stat " + x[0]); c.appendChild(el("b", "", String(x[1]))); c.appendChild(el("span", "", x[2])); stats.appendChild(c); });
+      [["pink", total, "playing now"], ["green", 1 + d.perm.length + d.servers.length, "servers up"], ["gold", d.servers.filter(function (s) { return s.count < s.max; }).length, "VIP servers with room"]].forEach(function (x) { var c = el("div", "srv-stat " + x[0]); c.appendChild(el("b", "", String(x[1]))); c.appendChild(el("span", "", x[2])); stats.appendChild(c); });
       quick.textContent = "";
       var best = d.servers.filter(function (s) { return s.count < s.max && !s.private; }).sort(function (a, b) { return b.count - a.count; })[0];
       var target = best && best.count > d.main.count ? best : null;
       var qt = el("div"); qt.appendChild(el("h3", "", "Quick join")); qt.appendChild(el("p", "muted", target ? target.name + ": the busiest server right now" : "Main server: " + d.main.count + " playing")); quick.appendChild(qt);
       var qp = el("a", "btn primary big", "Play"); qp.href = gameLink(target ? target.id : "main"); quick.appendChild(qp);
-      hostBox(d);
+      hostBox(d); manageBox(d);
       tags.textContent = "";
-      var used = {}; d.servers.forEach(function (s) { if (s.tag) { used[s.tag] = (used[s.tag] || 0) + 1; } });
-      [["", "All", d.servers.length + 1]].concat(Object.keys(used).map(function (k) { return [k, TAG[k] || k, used[k]]; })).forEach(function (x) {
+      var used = {}; d.perm.concat(d.servers).forEach(function (s) { if (s.tag) { used[s.tag] = (used[s.tag] || 0) + 1; } });
+      [["", "All", d.servers.length + d.perm.length + 1]].concat(Object.keys(used).map(function (k) { return [k, TAG[k] || k, used[k]]; })).forEach(function (x) {
         var b = el("button", "chip"); b.type = "button"; b.textContent = x[1] + " " + x[2]; b.setAttribute("aria-pressed", String(filter === x[0]));
         b.addEventListener("click", function () { filter = x[0]; draw(d); }); tags.appendChild(b);
       });
       list.textContent = "";
       if (!filter) { list.appendChild(row(d.main, true)); }
+      d.perm.filter(function (s) { return !filter || s.tag === filter; }).forEach(function (s) { list.appendChild(row(s)); });
       d.servers.filter(function (s) { return !filter || s.tag === filter; }).forEach(function (s) { list.appendChild(row(s)); });
       if (!d.servers.length) { list.appendChild(el("p", "muted srv-empty", "No VIP server open right now.")); }
     }
     function load() { api.servers().then(draw, function (e) { list.textContent = ""; list.appendChild(el("p", "muted", e.message)); }); }
-    load(); setInterval(function () { if (!document.hidden && !$("details[open]", host)) { load(); } }, 15000);
+    load(); setInterval(function () { if (!document.hidden && !$("details[open]", host) && !$("details[open]", manage)) { load(); } }, 15000);
   };
 
   P.rules = function () {
