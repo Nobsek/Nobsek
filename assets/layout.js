@@ -69,7 +69,7 @@
 
     var al = cfg.announce && cfg.announce.title ? cfg.announce : null; // on every page
     if (al) { // big announcement at the very top of every page, always there (config.js "announce")
-      var ann = el("div", "announce"); ann.setAttribute("role", "alert"); var aw = el("div", "wrap"); var box = el("div", "announce-box");
+      var ann = el("div", "announce"); ann.setAttribute("role", "alert"); var aw = el("div", "wrap"); var box = el("div", "announce-box" + (al.color === "green" ? " green" : ""));
       box.appendChild(el("h2", "", al.title));
       [].concat(al.text || []).forEach(function (t) { box.appendChild(el("p", "", t)); });
       aw.appendChild(box); ann.appendChild(aw); top.appendChild(ann);

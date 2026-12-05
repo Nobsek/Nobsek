@@ -10,10 +10,11 @@ window.NOBSEK = {
   avatarApi: "https://nobsek-play.nobsek.workers.dev", // avatar proxy
   defaultAvatar: "7990812402", // skin loaded when the game is opened without a handle ("" = none)
   ageGate: true,  // false removes the "18+ only" window at the first visit
-  // big announcement: a red box at the top of every page. Empty title = none.
+  // big announcement: a box at the top of every page (red, or green with color: "green"). Empty title = none.
   // Change "id" for a new announcement so everybody sees it again.
   announce: {
     id: "2026-12-05-back",
+    color: "green", // "green" for good news, leave out for red
     title: "Multiplayer is back!",
     text: [
       "Thank you all for playing. So many of you came that the servers hit their limit.",
