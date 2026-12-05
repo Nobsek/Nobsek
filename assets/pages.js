@@ -144,7 +144,7 @@
       log.textContent = ""; if (!msgs.length) { log.appendChild(el("div", "empty", "Nobody has written here yet. Say hi!")); return; }
       msgs.forEach(function (m) {
         var row = el("div", "msg"); row.appendChild(N.avatar(m)); var b = el("div"); var who = el("div", "who");
-        var a = el("a", "", m.user); a.href = "player.html?name=" + encodeURIComponent(m.user); if (m.vip) { a.style.color = "#ffd666"; } who.appendChild(a); who.appendChild(N.badges(m)); who.appendChild(el("time", "", N.ago(m.at)));
+        var a = el("a", "", m.user); a.href = "player.html?name=" + encodeURIComponent(m.user); if (m.vip) { a.style.color = "#ffd666"; } N.nameColor(a, m.name || ""); who.appendChild(a); who.appendChild(N.badges(m)); who.appendChild(el("time", "", N.ago(m.at)));
         if (m.user === me.username || me.role === "mod" || me.role === "admin" || me.role === "owner") { var x = el("button", "more", "Delete"); x.type = "button"; x.addEventListener("click", function () { if (!confirm("Delete this message?")) { return; } api.deleteMessage(m.id).then(function () { load(); }, function (e) { N.toast(e.message); }); }); who.appendChild(x); }
         if (api.report && m.user !== me.username) { var rp = el("button", "more", "Report"); rp.type = "button"; rp.addEventListener("click", function () { reportDialog("a message by " + m.user, { messageId: m.id }); }); who.appendChild(rp); }
         b.appendChild(who); b.appendChild(el("p", "body", m.text)); row.appendChild(b); log.appendChild(row);
@@ -307,7 +307,7 @@
       c.appendChild(el("span", "stamp like", "LIKE")); c.appendChild(el("span", "stamp nope", "NOPE"));
       var info = el("div", "swipe-info");
       var nm = el("div", "nm"); var a = el("a", "", u.username); a.href = "player.html?name=" + encodeURIComponent(u.username);
-      if (u.vip || (u.perks && u.perks.color)) { a.className = "name-glow"; } nm.appendChild(a); nm.appendChild(N.badges(u));
+      if (u.vip || (u.perks && u.perks.color)) { a.className = "name-glow"; } N.nameColor(a, u); nm.appendChild(a); nm.appendChild(N.badges(u));
       if (u.online) { nm.appendChild(el("span", "online-dot", "")); nm.lastChild.title = "Online now"; }
       info.appendChild(nm); info.appendChild(el("p", "seen", u.online ? "Online now" : "Seen " + N.ago(u.last))); info.appendChild(idTags(u));
       info.appendChild(el("p", "bio", u.bio || "No description yet."));
@@ -391,7 +391,7 @@
         if (cz.bg === "bg_custom" && cz.bgUrl) { document.body.style.backgroundImage = "linear-gradient(rgba(8, 8, 15, 0.35), rgba(8, 8, 15, 0.35)), url(\"" + cz.bgUrl + "\")"; }
       }
       var ban = el("div", "banner"); if (u.banner) { ban.style.backgroundImage = "url(\"" + u.banner + "\")"; ban.classList.add("pic"); } else if (u.perks && u.perks.banner) { ban.style.background = "linear-gradient(120deg, hsl(" + u.hue + " 55% 45%), hsl(" + ((u.hue + 60) % 360) + " 55% 30%))"; } card.appendChild(ban);
-      var tr = el("div", "top-row"); var av = N.avatar(u, "big"); tr.appendChild(av); var t = el("div"); var h = el("h2", "", u.username); if (u.vip) { h.style.color = "#ffd666"; } t.appendChild(h);
+      var tr = el("div", "top-row"); var av = N.avatar(u, "big"); tr.appendChild(av); var t = el("div"); var h = el("h2", "", u.username); if (u.vip) { h.style.color = "#ffd666"; } N.nameColor(h, u); t.appendChild(h);
       var line = el("div"); line.appendChild(N.badges(u)); if (u.seed) { line.appendChild(el("span", "badge example", "example")); } t.appendChild(line); tr.appendChild(t); card.appendChild(tr);
       card.appendChild(idTags(u));
       card.appendChild(el("p", "bio", u.bio || "No bio yet."));
@@ -460,7 +460,7 @@
         if (api.equip) {
           var cust = el("button", "btn", "✨ Customize"); cust.type = "button"; act.appendChild(cust);
           cust.addEventListener("click", function () {
-            var owned = (u.perks || {}), list = api.COSMETICS || [], pick = { ring: cz.ring || "", frame: cz.frame || "", bg: cz.bg || "" }, nodes = [];
+            var owned = (u.perks || {}), list = api.COSMETICS || [], pick = { ring: cz.ring || "", frame: cz.frame || "", bg: cz.bg || "", name: cz.name || "" }, nodes = [];
             [["ring", "Picture ring"], ["frame", "Card outline"], ["bg", "Page background"]].forEach(function (g) {
               nodes.push(el("p", "label", g[1])); var row = el("div", "cos-pick"); nodes.push(row);
               var mine = list.filter(function (c) { return c.slot === g[0] && owned[c.id]; });
@@ -485,6 +485,22 @@
                     N.toast("Uploading..."); api.setBackground(data).then(function () { N.toast("Background updated"); show(); }, function (x) { N.toast(x.message); }); };
                   img.onerror = function () { URL.revokeObjectURL(url); N.toast("That picture could not be opened."); }; img.src = url;
                 }); fi.click(); } });
+            }
+            if (owned.color || (u.role && u.role !== "player")) { // name colour (shop): one colour or a gradient
+              nodes.push(el("p", "label", "Name colour")); var nr = el("div", "cos-pick"); nodes.push(nr);
+              var cur = (pick.name || "").split(","), mode = !pick.name ? "" : cur.length === 2 ? "grad" : "one";
+              var c1 = el("input", "name-color"); c1.type = "color"; c1.value = cur[0] || "#ff7ac8"; c1.setAttribute("aria-label", "Name colour");
+              var c2 = el("input", "name-color"); c2.type = "color"; c2.value = cur[1] || "#7ab8ff"; c2.setAttribute("aria-label", "Second colour of the gradient");
+              var prev = el("p", "name-preview", u.username);
+              var modes = [["", "Default"], ["one", "Colour"], ["grad", "Gradient"]].map(function (m) { var b = el("button", "chip", m[1]); b.type = "button"; b.addEventListener("click", function () { mode = m[0]; upd(); }); nr.appendChild(b); return [m[0], b]; });
+              nr.appendChild(c1); nr.appendChild(c2);
+              function upd() {
+                modes.forEach(function (m) { m[1].setAttribute("aria-pressed", String(m[0] === mode)); });
+                c1.hidden = !mode; c2.hidden = mode !== "grad";
+                pick.name = !mode ? "" : mode === "grad" ? c1.value + "," + c2.value : c1.value;
+                prev.style.color = ""; prev.style.backgroundImage = ""; prev.classList.remove("name-grad"); N.nameColor(prev, pick.name);
+              }
+              c1.addEventListener("input", upd); c2.addEventListener("input", upd); upd(); nodes.push(prev);
             }
             var shopLink = el("a", "btn ghost", "Get more in the shop"); shopLink.href = "shop.html#cosmetics"; nodes.push(shopLink);
             nodes.push({ label: "Save", primary: true, run: function () { api.equip(pick).then(function () { N.toast("Profile updated"); show(); }, function (x) { N.toast(x.message); }); } });

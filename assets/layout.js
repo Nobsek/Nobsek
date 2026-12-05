@@ -34,6 +34,15 @@
     fillAvatar(a, u);
     return a;
   }
+  // name colour bought in the shop: "#rrggbb" (one colour) or "#rrggbb,#rrggbb" (gradient); a user object or the style itself
+  function nameColor(node, u) {
+    var v = typeof u === "string" ? u : (u && u.cos && u.cos.name) || "";
+    if (!/^#[0-9a-f]{6}(,#[0-9a-f]{6})?$/i.test(v)) { return node; }
+    var c = v.split(",");
+    if (c.length === 2) { node.classList.add("name-grad"); node.style.backgroundImage = "linear-gradient(90deg," + c[0] + "," + c[1] + ")"; node.style.color = ""; }
+    else { node.classList.remove("name-grad"); node.style.backgroundImage = ""; node.style.color = c[0]; }
+    return node;
+  }
   function badges(u) {
     var f = document.createDocumentFragment();
     if (u.role && u.role !== "player") { f.appendChild(el("span", "badge " + u.role, u.role)); }
@@ -60,7 +69,7 @@
     if (!vid || !/^[a-z0-9]{16,40}$/.test(vid)) { vid = ""; for (var vi = 0; vi < 24; vi++) { vid += "abcdefghijklmnopqrstuvwxyz0123456789".charAt(Math.floor(Math.random() * 36)); } remember("nobsek-vid", vid); }
     api.visit(vid).catch(function () { /* stats only */ });
   }
-  window.N = { $: $, $$: $$, el: el, ago: ago, avatar: avatar, fillAvatar: fillAvatar, badges: badges, toast: toast, go: go, copy: copy, cfg: cfg, remember: remember, me: null };
+  window.N = { $: $, $$: $$, el: el, ago: ago, avatar: avatar, fillAvatar: fillAvatar, badges: badges, nameColor: nameColor, toast: toast, go: go, copy: copy, cfg: cfg, remember: remember, me: null };
 
   var NAV = [["play.html", "Play", "play"], ["match.html", "Match", "match"], ["messages.html", "Messages", "messages"], ["players.html", "Players", "players"], ["shop.html", "Shop", "shop"], ["vip.html", "VIP", "vip"], ["updates.html", "Updates", "updates"], ["faq.html", "FAQ", "faq"]];
 
@@ -95,7 +104,7 @@
     var acct = el("div", "acct");
     if (me) {
       var btn = el("button", "btn"); btn.type = "button"; btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false");
-      btn.appendChild(avatar(me)); btn.appendChild(el("span", "", me.username));
+      btn.appendChild(avatar(me)); btn.appendChild(nameColor(el("span", "", me.username), me));
       var menu = el("div", "menu"); menu.hidden = true;
       function item(text, href) { var a = el("a", "", text); a.href = href; menu.appendChild(a); }
       item("My profile", "player.html?name=" + encodeURIComponent(me.username));
