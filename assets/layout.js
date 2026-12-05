@@ -68,17 +68,12 @@
     var top = document.createDocumentFragment();
 
     var al = cfg.announce && cfg.announce.title && document.body.getAttribute("data-page") === "index" ? cfg.announce : null;
-    function showAlert() { // big announcement on the main page (config.js "announce")
-      var g = el("div", "gate alert-pop"); g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-labelledby", "alertTitle");
-      var c = el("div", "gate-card"); var h = el("h2", "", al.title); h.id = "alertTitle"; c.appendChild(h);
-      [].concat(al.text || []).forEach(function (t) { c.appendChild(el("p", "", t)); });
-      var ok = el("button", "btn primary", "OK, got it"); ok.type = "button"; ok.style.marginTop = "24px"; ok.style.width = "100%"; c.appendChild(ok);
-      if (cfg.links.discord) { var dl = el("a", "btn", "News on Discord"); dl.href = cfg.links.discord; dl.target = "_blank"; dl.rel = "noopener"; dl.style.marginTop = "10px"; dl.style.width = "100%"; c.appendChild(dl); }
-      g.appendChild(c); document.body.appendChild(g);
-      ok.addEventListener("click", function () { g.remove(); remember("nobsek-alert", al.id || al.title); });
-      setTimeout(function () { ok.focus(); }, 0);
+    if (al) { // big announcement at the very top of the main page, always there (config.js "announce")
+      var ann = el("div", "announce"); ann.setAttribute("role", "alert"); var aw = el("div", "wrap"); var box = el("div", "announce-box");
+      box.appendChild(el("h2", "", al.title));
+      [].concat(al.text || []).forEach(function (t) { box.appendChild(el("p", "", t)); });
+      aw.appendChild(box); ann.appendChild(aw); top.appendChild(ann);
     }
-    if (al && remember("nobsek-alert") !== (al.id || al.title)) { setTimeout(showAlert, 0); }
 
     if (upd.news) {
       var news = el("a", "news"); news.href = "updates.html";

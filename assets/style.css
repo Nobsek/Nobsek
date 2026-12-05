@@ -79,9 +79,10 @@ section.page { padding-block: clamp(32px, 6vw, 64px) clamp(60px, 9vw, 100px); }
 .news .wrap { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 42px; padding-block: 6px; font-size: 14px; flex-wrap: wrap; }
 .news .tag { padding: 1px 9px; border-radius: 999px; background: #fff; color: #1b1030; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; }
 .news .more { color: #ddd6fe; font-weight: 600; }
-.alert-pop { z-index: 99; }
-.alert-pop .gate-card { max-width: 520px; }
-.alert-pop .gate-card p { color: var(--text, #eee); line-height: 1.5; }
+.announce { padding: 14px 0; }
+.announce-box { border: 2px solid #ef4444; border-radius: 16px; padding: 16px 20px; background: rgba(239, 68, 68, 0.16); text-align: center; }
+.announce-box h2 { margin: 0; font-size: 22px; color: #fecaca; }
+.announce-box p { margin: 6px 0 0; color: #fee2e2; line-height: 1.5; }
 .top { position: sticky; top: 0; z-index: 20; background: rgba(12, 11, 20, 0.82); backdrop-filter: blur(14px); border-bottom: 1px solid var(--stroke); }
 .bar { display: flex; align-items: center; gap: 28px; min-height: 68px; }
 .brand { font-size: 23px; font-weight: 800; letter-spacing: -0.03em; text-decoration: none; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
