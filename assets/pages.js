@@ -680,6 +680,44 @@
       }, function (e) { box.textContent = e.message; });
     }
     draw();
+    // in-game chat log (last 30 days): filter by player, open their profile, warn or ban them
+    if (api.gameChat) {
+      var gc = el("div", "admin-notes"); gc.style.marginTop = "24px"; w.appendChild(gc);
+      gc.appendChild(el("h3", "", "Game chat"));
+      gc.appendChild(el("p", "hint", "What players say in the game servers (kept 30 days). Newest first."));
+      var frow = el("div", "actions-row"); var fin = el("input", "input"); fin.placeholder = "Filter by player name"; fin.setAttribute("aria-label", "Filter the game chat by player"); fin.style.maxWidth = "260px";
+      var fgo = el("button", "btn small primary", "Show"); fgo.type = "button"; var fall = el("button", "btn small", "Everyone"); fall.type = "button";
+      frow.appendChild(fin); frow.appendChild(fgo); frow.appendChild(fall); gc.appendChild(frow);
+      var glist = el("div", "scroll-x"); gc.appendChild(glist);
+      var gmore = el("button", "btn small", "Older messages"); gmore.type = "button"; gmore.style.marginTop = "10px"; gmore.hidden = true; gc.appendChild(gmore);
+      var gUser = "", gLast = 0, gTable = null;
+      var gLoad = function (reset) {
+        if (reset) { glist.textContent = ""; gTable = null; gLast = 0; }
+        api.gameChat(gUser, gLast).then(function (ms) {
+          if (!gTable) {
+            if (!ms.length) { glist.appendChild(el("p", "hint", gUser ? "No messages from " + gUser + "." : "No messages yet.")); gmore.hidden = true; return; }
+            gTable = el("table", "table"); var th = el("thead"); var hr = el("tr"); ["When", "Server", "Player", "Message", "Moderation"].forEach(function (h) { hr.appendChild(el("th", "", h)); }); th.appendChild(hr); gTable.appendChild(th); gTable.appendChild(el("tbody")); glist.appendChild(gTable);
+          }
+          var tb = gTable.querySelector("tbody");
+          ms.forEach(function (m) {
+            var tr = el("tr"); var when = el("td", "", N.ago(m.at)); when.title = new Date(m.at).toLocaleString(); tr.appendChild(when);
+            tr.appendChild(el("td", "", m.server === "main" ? "Main" : m.server));
+            var cu = el("td"); var a = el("a", "", m.user); a.href = "player.html?name=" + encodeURIComponent(m.user); cu.appendChild(a);
+            if (m.banned) { cu.appendChild(document.createTextNode(" ")); cu.appendChild(el("span", "badge admin", "banned")); }
+            var only = el("button", "more", "only"); only.type = "button"; only.title = "Show only " + m.user; only.addEventListener("click", function () { fin.value = m.user; gUser = m.user; gLoad(true); }); cu.appendChild(only); tr.appendChild(cu);
+            var ct = el("td", "", m.text); ct.style.whiteSpace = "pre-wrap"; ct.style.wordBreak = "break-word"; tr.appendChild(ct);
+            var cm = el("td"); var mods = el("div", "mod-row"); modButtons(mods, { username: m.user, role: m.role, banned: m.banned }, me, function () { gLoad(true); }, "small"); cm.appendChild(mods); tr.appendChild(cm);
+            tb.appendChild(tr); gLast = m.id;
+          });
+          gmore.hidden = ms.length < 200;
+        }, function (e) { glist.textContent = e.message; });
+      };
+      fgo.addEventListener("click", function () { gUser = fin.value.trim(); gLoad(true); });
+      fin.addEventListener("keydown", function (e) { if (e.key === "Enter") { gUser = fin.value.trim(); gLoad(true); } });
+      fall.addEventListener("click", function () { fin.value = ""; gUser = ""; gLoad(true); });
+      gmore.addEventListener("click", function () { gLoad(false); });
+      gLoad(true);
+    }
     if (api.demo) { var r = el("button", "btn small", "Reset the demo data"); r.type = "button"; r.style.marginTop = "18px"; r.addEventListener("click", function () { if (confirm("Delete all demo accounts and messages in this browser?")) { api.resetDemo().then(function () { N.go("index.html"); }); } }); w.appendChild(r); }
   };
 
@@ -697,7 +735,7 @@
   };
   /* PLAY: the list of game servers */
   P.play = function (me) {
-    var w = section(); head(w, "Play", "Choose a server", "Pick a server to enter the game. Press Esc in the game to leave.");
+    var w = section(); head(w, "Play", "Choose a server", "Pick a server to enter the game. To leave, open Settings in the game and press Leave.");
     var ws = (window.NOBSEK && window.NOBSEK.ws) || "";
     var avatarApi = (window.NOBSEK && window.NOBSEK.avatarApi) || "";
     var TAG = { hangout: "Hangout", chill: "Chill", roleplay: "Roleplay", party: "Party", english: "English", french: "Français", spanish: "Español" };
@@ -720,6 +758,14 @@
     }
     if (!api.servers) { var c0 = el("div", "notice"); c0.appendChild(el("h3", "", "Main server")); var j0 = el("a", "btn primary", "Join"); j0.href = gameLink("main"); c0.appendChild(j0); w.appendChild(c0); return; }
 
+    // staff: test server, with the next update before everyone else (folder game-test/)
+    if (me && ["mod", "admin", "owner"].indexOf(me.role) >= 0) {
+      var tst = el("div", "panel srv-create"); tst.style.padding = "14px 18px"; tst.style.marginBottom = "14px";
+      tst.appendChild(el("h3", "", "Staff test server"));
+      tst.appendChild(el("p", "hint", "The next update, before players get it. Only the owner, admins and moderators can join."));
+      var tj = el("a", "btn primary", "Join the test server"); tj.href = "game-test/" + gameLink("staff").slice("game/".length); tst.appendChild(tj);
+      w.appendChild(tst);
+    }
     var stats = el("div", "srv-stats"); w.appendChild(stats);
     var quick = el("div", "srv-quick"); w.appendChild(quick);
     var host = el("div"); w.appendChild(host);

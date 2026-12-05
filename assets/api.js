@@ -71,6 +71,7 @@
     closeReport: function (id, status, note) { return call("POST", "/api/reports/" + enc(id), { status: status, note: note }); },
     deleteUser: function (name) { return call("POST", "/api/admin/delete", { name: name }); },
     setBan: function (name, banned) { return call("POST", "/api/admin/ban", { name: name, banned: banned }); },
+    gameChat: function (user, before) { return call("GET", "/api/staff/gamechat?user=" + enc(user || "") + "&before=" + enc(before || "")); },
     warn: function (name, reason) { return call("POST", "/api/mod/warn", { name: name, reason: reason }); },
     warningSeen: function (id) { return call("POST", "/api/warnings/seen", { id: id }); },
     setRole: function (name, role) { return call("POST", "/api/admin/role", { name: name, role: role }); },
