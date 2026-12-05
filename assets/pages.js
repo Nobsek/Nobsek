@@ -420,7 +420,10 @@
           var d = el("dialog", "report-box edit-sheet"); d.appendChild(el("h3", "", title));
           items.forEach(function (it) { if (it.nodeType) { d.appendChild(it); return; } var b = el("button", "btn" + (it.danger ? " danger" : "") + (it.primary ? " primary" : ""), it.label); b.type = "button"; b.addEventListener("click", function () { d.close(); d.remove(); it.run(); }); d.appendChild(b); });
           var c = el("button", "btn ghost", "Cancel"); c.type = "button"; c.addEventListener("click", function () { d.close(); d.remove(); }); d.appendChild(c);
-          d.addEventListener("click", function (e) { if (e.target === d) { d.close(); d.remove(); } });
+          // fermer en cliquant dehors : seulement un clic qui commence ET finit hors du cadre (pas le fond du cadre lui-meme, ni la fermeture du selecteur de couleur)
+          var outside = function (e) { var r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; }, downOut = false;
+          d.addEventListener("pointerdown", function (e) { downOut = e.target === d && outside(e); });
+          d.addEventListener("click", function (e) { if (downOut && e.target === d && outside(e)) { d.close(); d.remove(); } downOut = false; });
           document.body.appendChild(d); d.showModal(); return d;
         }
         function pickImage(done) { var f = el("input"); f.type = "file"; f.accept = "image/jpeg,image/png,image/webp"; f.addEventListener("change", function () { var file = f.files && f.files[0]; if (!file) { return; } var img = new Image(), url = URL.createObjectURL(file); img.onload = function () { done(img); URL.revokeObjectURL(url); }; img.onerror = function () { URL.revokeObjectURL(url); N.toast("That picture could not be opened."); }; img.src = url; }); f.click(); }
