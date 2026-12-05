@@ -328,7 +328,7 @@ section.page.narrow { max-width: 620px; margin-inline: auto; width: 100%; }
 
 /* home hub (2026-11-28): stats box, colourful tiles, emojis */
 .hub { max-width: 720px; }
-.stat-box { display: grid; grid-template-columns: 1fr 1fr; margin: 28px auto 0; max-width: 560px; background: var(--surface); border: 1px solid var(--stroke); border-radius: 16px; overflow: hidden; }
+.stat-box { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 28px auto 0; max-width: 560px; background: var(--surface); border: 1px solid var(--stroke); border-radius: 16px; overflow: hidden; }
 .stat-box div { display: grid; justify-items: center; grid-template-columns: auto; padding: 14px 10px; }
 .stat-box div + div { border-left: 1px solid var(--stroke); }
 .stat-box b { font-size: 30px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }

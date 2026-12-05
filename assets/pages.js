@@ -39,8 +39,8 @@
     w.appendChild(el("p", "home-hint", me ? "Welcome back, " + me.username : "Hang out, chat and match with other players. Right in your browser."));
     var live = el("div", "stat-box"); w.appendChild(live);
     function stat(label, dot) { var d = el("div"); var b = el("b", "", "–"); var row = el("p", "num"); if (dot) { row.appendChild(el("span", "live-dot")); } row.appendChild(b); d.appendChild(row); d.appendChild(el("span", "", label)); live.appendChild(d); return b; }
-    var onB = stat("in game now", true), regB = stat("registered");
-    api.stats().then(function (st) { onB.textContent = String(st.playing != null ? st.playing : st.online); regB.textContent = String(st.players); }, function () { /* keep the dashes */ });
+    var onB = stat("in game now", true), siteB = stat("online"), regB = stat("registered"); // online = on the site in the last 15 minutes
+    api.stats().then(function (st) { onB.textContent = String(st.playing != null ? st.playing : st.online); siteB.textContent = String(st.online || 0); regB.textContent = String(st.players); }, function () { /* keep the dashes */ });
     if (!me) { var sg = el("a", "btn big signin", "Sign up / Sign in"); sg.href = "auth.html"; w.appendChild(sg); }
     if (me && api.wallet) { // daily coins on the main page, where everybody sees them
       var daily = el("div", "daily-box"); daily.hidden = true; w.appendChild(daily);
