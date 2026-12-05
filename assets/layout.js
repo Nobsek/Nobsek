@@ -67,8 +67,8 @@
     N.me = me;
     var top = document.createDocumentFragment();
 
-    var al = cfg.announce && cfg.announce.title && document.body.getAttribute("data-page") === "index" ? cfg.announce : null;
-    if (al) { // big announcement at the very top of the main page, always there (config.js "announce")
+    var al = cfg.announce && cfg.announce.title ? cfg.announce : null; // on every page
+    if (al) { // big announcement at the very top of every page, always there (config.js "announce")
       var ann = el("div", "announce"); ann.setAttribute("role", "alert"); var aw = el("div", "wrap"); var box = el("div", "announce-box");
       box.appendChild(el("h2", "", al.title));
       [].concat(al.text || []).forEach(function (t) { box.appendChild(el("p", "", t)); });
