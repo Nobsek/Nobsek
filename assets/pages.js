@@ -380,9 +380,9 @@
 
   /* LEADERBOARD (public): who played the most, has the most coins, the most hearts */
   P.leaderboard = function () {
-    var w = section("narrow"); head(w, "Leaderboard", "Top players", "Who played the most, who has the most coins and who got the most hearts. The first of each list gets a title shown next to their name: ADDICT, RICH and MATCH.");
+    var w = section("narrow"); head(w, "Leaderboard", "Top players", "Who played the most, who has the most coins and who got the most hearts. The first of each list gets a title shown next to their name: ADDICT, RICH and HEARTS.");
     if (!api.leaderboard) { var n0 = el("div", "notice"); n0.appendChild(el("p", "", "The leaderboard works when the server is connected.")); w.appendChild(n0); return; }
-    var KINDS = [["time", "Time played", "ADDICT"], ["coins", "Coins", "RICH"], ["hearts", "Hearts", "MATCH"]];
+    var KINDS = [["time", "Time played", "ADDICT"], ["coins", "Coins", "RICH"], ["hearts", "Hearts", "HEARTS"]];
     var by = KINDS.some(function (k) { return k[0] === qs("by"); }) ? qs("by") : "time";
     var seg = el("div", "seg board-seg"); seg.setAttribute("role", "tablist"); w.appendChild(seg);
     var list = el("ol", "board"); w.appendChild(list);
@@ -955,7 +955,7 @@
     var GRADES = [["patreon", "PATREON"], ["patreon+", "PATREON+"], ["supporter", "SUPPORTER"], ["supporter+", "SUPPORTER+"], ["vip+", "VIP+"]];
     [["Everyone", [["all", "Everyone"]]],
      ["Roles", api.ROLES.slice().reverse().map(function (r) { return ["role:" + r, r.charAt(0).toUpperCase() + r.slice(1) + (r === "player" ? "s (no role)" : r === "vip" ? " (role)" : "s")]; })],
-     ["Status", [["vipnow", "VIP now (role, pass or Patreon)"], ["supporter", "Patreon supporters"], ["banned", "Banned"], ["warned", "With warnings"], ["matched", "With hearts"], ["tops", "ADDICT, RICH and MATCH"]]],
+     ["Status", [["vipnow", "VIP now (role, pass or Patreon)"], ["supporter", "Patreon supporters"], ["banned", "Banned"], ["warned", "With warnings"], ["matched", "With hearts"], ["tops", "ADDICT, RICH and HEARTS"]]],
      ["Grades", GRADES.map(function (g) { return ["grade:" + g[0], g[1]]; }).concat([["grade:", "No grade"]])]
     ].forEach(function (grp) { var og = el("optgroup"); og.label = grp[0]; grp[1].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; og.appendChild(x); }); showSel.appendChild(og); });
     var sortSel = el("select", "select"); sortSel.setAttribute("aria-label", "Sort");
