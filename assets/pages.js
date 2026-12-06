@@ -378,11 +378,11 @@
     inp.addEventListener("input", function () { draw(false); }); more.addEventListener("click", function () { draw(true); }); draw(false);
   };
 
-  /* LEADERBOARD (public): who played the most, has the most coins, the most matches */
+  /* LEADERBOARD (public): who played the most, has the most coins, the most hearts */
   P.leaderboard = function () {
-    var w = section("narrow"); head(w, "Leaderboard", "Top players", "Who played the most, who has the most coins and who has the most matches. The first of each list gets a title shown next to their name: LEGEND, RICH and MATCH.");
+    var w = section("narrow"); head(w, "Leaderboard", "Top players", "Who played the most, who has the most coins and who got the most hearts. The first of each list gets a title shown next to their name: ADDICT, RICH and MATCH.");
     if (!api.leaderboard) { var n0 = el("div", "notice"); n0.appendChild(el("p", "", "The leaderboard works when the server is connected.")); w.appendChild(n0); return; }
-    var KINDS = [["time", "Time played", "LEGEND"], ["coins", "Coins", "RICH"], ["matches", "Matches", "MATCH"]];
+    var KINDS = [["time", "Time played", "ADDICT"], ["coins", "Coins", "RICH"], ["hearts", "Hearts", "MATCH"]];
     var by = KINDS.some(function (k) { return k[0] === qs("by"); }) ? qs("by") : "time";
     var seg = el("div", "seg board-seg"); seg.setAttribute("role", "tablist"); w.appendChild(seg);
     var list = el("ol", "board"); w.appendChild(list);
@@ -404,7 +404,7 @@
           li.appendChild(el("span", "board-rank", String(i + 1)));
           var a = el("a", "board-who"); a.href = "player.html?name=" + encodeURIComponent(u.username); a.appendChild(N.avatar(u, "mid"));
           var tx = el("span", "board-text"); var nm = el("span", "board-name", u.username); N.nameColor(nm, u); tx.appendChild(nm); var bd = el("span", "board-badges"); bd.appendChild(N.badges(u)); if (bd.childNodes.length) { tx.appendChild(bd); } a.appendChild(tx); li.appendChild(a);
-          li.appendChild(el("span", "board-score", by === "time" ? N.played(u.score) : by === "coins" ? "🪙 " + u.score.toLocaleString("en-US") : u.score + (u.score === 1 ? " match" : " matches")));
+          li.appendChild(el("span", "board-score", by === "time" ? N.played(u.score) : by === "coins" ? "🪙 " + u.score.toLocaleString("en-US") : "♥ " + u.score.toLocaleString("en-US")));
           list.appendChild(li);
         });
         note.textContent = "Top 50. Updated every minute." + (by === "time" ? " Time is counted while you are in a game server." : "");
@@ -420,10 +420,12 @@
     function show() { api.player(name).then(function (u) {
       w.textContent = "";
       var cz = u.cos || {}, card = el("div", "panel profile" + (/^frame_[a-z]+$/.test(cz.frame || "") ? " " + cz.frame : "")); w.appendChild(card);
-      document.body.className = document.body.className.replace(/\s*\bpbg\S*/g, ""); document.body.style.backgroundImage = "";
-      if (/^bg_[a-z]+$/.test(cz.bg || "")) { // page background bought in the shop
-        document.body.classList.add("pbg", "p" + cz.bg);
-        if (cz.bg === "bg_custom" && cz.bgUrl) { document.body.style.backgroundImage = "linear-gradient(rgba(8, 8, 15, 0.35), rgba(8, 8, 15, 0.35)), url(\"" + cz.bgUrl + "\")"; }
+      document.body.classList.remove("pbg"); var oldLayer = document.getElementById("pbg-layer"); if (oldLayer) { oldLayer.remove(); }
+      if (/^bg_[a-z]+$/.test(cz.bg || "")) { // page background bought in the shop: drawn on its own fixed layer, so a GIF no longer repaints the whole page
+        document.body.classList.add("pbg");
+        var layer = el("div", "pbg-layer p" + cz.bg); layer.id = "pbg-layer"; layer.setAttribute("aria-hidden", "true");
+        if (cz.bg === "bg_custom" && cz.bgUrl) { layer.style.backgroundImage = "linear-gradient(rgba(8, 8, 15, 0.35), rgba(8, 8, 15, 0.35)), url(\"" + cz.bgUrl + "\")"; }
+        document.body.insertBefore(layer, document.body.firstChild);
       }
       var ban = el("div", "banner"); if (u.banner) { ban.style.backgroundImage = "url(\"" + u.banner + "\")"; ban.classList.add("pic"); } else if (u.perks && u.perks.banner) { ban.style.background = "linear-gradient(120deg, hsl(" + u.hue + " 55% 45%), hsl(" + ((u.hue + 60) % 360) + " 55% 30%))"; } card.appendChild(ban);
       var tr = el("div", "top-row"); var av = N.avatar(u, "big"); tr.appendChild(av); var t = el("div"); var h = el("h2", "", u.username); if (u.vip) { h.style.color = "#ffd666"; } N.nameColor(h, u); t.appendChild(h);
@@ -447,16 +449,6 @@
           u.friends.forEach(function (f) { var a = el("a", "friend"); a.href = "player.html?name=" + encodeURIComponent(f.username); var av = N.avatar(f, "mid"); if (f.online) { av.appendChild(el("span", "dot on")); } a.appendChild(av); a.appendChild(el("span", "", f.username)); frow.appendChild(a); });
           card.appendChild(frow);
         } else { var nf = el("p", "muted", "No friends yet. "); var fp = el("a", "", "Find players"); fp.href = "players.html"; nf.appendChild(fp); card.appendChild(nf); }
-      }
-      /* matches row: how many for everyone, who on your own profile */
-      if (u.matchCount != null) {
-        var mh = el(u.self ? "a" : "p", "friends-head", "Matches (" + u.matchCount + ")"); if (u.self) { mh.href = "match.html"; mh.appendChild(el("span", "chev", "›")); }
-        card.appendChild(mh);
-        if (u.self && u.matches && u.matches.length) {
-          var mrow = el("div", "friends-row");
-          u.matches.forEach(function (f) { var a = el("a", "friend"); a.href = "player.html?name=" + encodeURIComponent(f.username); var av = N.avatar(f, "mid"); if (f.online) { av.appendChild(el("span", "dot on")); } a.appendChild(av); a.appendChild(el("span", "", f.username)); mrow.appendChild(a); });
-          card.appendChild(mrow);
-        } else if (u.self) { var nm = el("p", "muted", "No match yet. "); var mp = el("a", "", "Go to Match"); mp.href = "match.html"; nm.appendChild(mp); card.appendChild(nm); }
       }
       var act = el("div", "actions-row"); card.appendChild(act);
       if (u.self) {
@@ -963,11 +955,11 @@
     var GRADES = [["patreon", "PATREON"], ["patreon+", "PATREON+"], ["supporter", "SUPPORTER"], ["supporter+", "SUPPORTER+"], ["vip+", "VIP+"]];
     [["Everyone", [["all", "Everyone"]]],
      ["Roles", api.ROLES.slice().reverse().map(function (r) { return ["role:" + r, r.charAt(0).toUpperCase() + r.slice(1) + (r === "player" ? "s (no role)" : r === "vip" ? " (role)" : "s")]; })],
-     ["Status", [["vipnow", "VIP now (role, pass or Patreon)"], ["supporter", "Patreon supporters"], ["banned", "Banned"], ["warned", "With warnings"], ["matched", "With matches"], ["tops", "LEGEND, RICH and MATCH"]]],
+     ["Status", [["vipnow", "VIP now (role, pass or Patreon)"], ["supporter", "Patreon supporters"], ["banned", "Banned"], ["warned", "With warnings"], ["matched", "With hearts"], ["tops", "ADDICT, RICH and MATCH"]]],
      ["Grades", GRADES.map(function (g) { return ["grade:" + g[0], g[1]]; }).concat([["grade:", "No grade"]])]
     ].forEach(function (grp) { var og = el("optgroup"); og.label = grp[0]; grp[1].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; og.appendChild(x); }); showSel.appendChild(og); });
     var sortSel = el("select", "select"); sortSel.setAttribute("aria-label", "Sort");
-    [["old", "Oldest accounts first"], ["new", "Newest accounts first"], ["name", "Name A to Z"], ["name-z", "Name Z to A"], ["coins-desc", "Most coins"], ["coins-asc", "Fewest coins"], ["warnings-desc", "Most warnings"], ["warnings-asc", "Fewest warnings"], ["matches-desc", "Most matches"], ["matches-asc", "Fewest matches"], ["played-desc", "Most time played"], ["played-asc", "Least time played"], ["seen", "Last seen"]].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; sortSel.appendChild(x); });
+    [["old", "Oldest accounts first"], ["new", "Newest accounts first"], ["name", "Name A to Z"], ["name-z", "Name Z to A"], ["coins-desc", "Most coins"], ["coins-asc", "Fewest coins"], ["warnings-desc", "Most warnings"], ["warnings-asc", "Fewest warnings"], ["hearts-desc", "Most hearts"], ["hearts-asc", "Fewest hearts"], ["played-desc", "Most time played"], ["played-asc", "Least time played"], ["seen", "Last seen"]].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; sortSel.appendChild(x); });
     showSel.value = S.show; if (showSel.value !== S.show) { S.show = "all"; showSel.value = "all"; }
     sortSel.value = S.sort; if (sortSel.value !== S.sort) { S.sort = "old"; sortSel.value = "old"; }
     var countEl = el("span", "hint", "");
@@ -988,7 +980,7 @@
       if (x === "supporter") { return !!u.supporter; }
       if (x === "banned") { return !!u.banned; }
       if (x === "warned") { return (u.warnings || 0) > 0; }
-      if (x === "matched") { return (u.matches || 0) > 0; }
+      if (x === "matched") { return (u.hearts || 0) > 0; }
       if (x === "tops") { return (u.tops || []).length > 0; }
       return true;
     }
@@ -997,7 +989,7 @@
       var f = { old: function (a, b) { return a.joined - b.joined; }, "new": function (a, b) { return b.joined - a.joined; },
         name: function (a, b) { return a.username.localeCompare(b.username); }, "name-z": function (a, b) { return b.username.localeCompare(a.username); },
         "coins-desc": num("coins", -1), "coins-asc": num("coins", 1), "warnings-desc": num("warnings", -1), "warnings-asc": num("warnings", 1),
-        "matches-desc": num("matches", -1), "matches-asc": num("matches", 1), "played-desc": num("played", -1), "played-asc": num("played", 1), seen: function (a, b) { return (b.last || 0) - (a.last || 0); } }[k];
+        "hearts-desc": num("hearts", -1), "hearts-asc": num("hearts", 1), "played-desc": num("played", -1), "played-asc": num("played", 1), seen: function (a, b) { return (b.last || 0) - (a.last || 0); } }[k];
       return f ? list.slice().sort(f) : list;
     }
     function draw() { api.adminUsers().then(function (us) { all = us; render(); }, function (e) { box.textContent = e.message; }); }
@@ -1007,8 +999,8 @@
       countEl.textContent = us.length === all.length ? all.length + " players" : us.length + " of " + all.length + " players";
       (function () {
         box.textContent = ""; var t = el("table", "table"); var th = el("thead"); var hr = el("tr");
-        ["Player", "Role"].concat(me.role === "owner" && api.setGrade ? ["Grade"] : []).concat(["Coins", "Give coins", "", "Warnings", "Matches", "Played", "Moderation"]).forEach(function (h) {
-          var c = el("th", "", h), key = { Coins: "coins", Warnings: "warnings", Matches: "matches", Played: "played", Player: "name" }[h];
+        ["Player", "Role"].concat(me.role === "owner" && api.setGrade ? ["Grade"] : []).concat(["Coins", "Give coins", "", "Warnings", "Hearts", "Played", "Moderation"]).forEach(function (h) {
+          var c = el("th", "", h), key = { Coins: "coins", Warnings: "warnings", Hearts: "hearts", Played: "played", Player: "name" }[h];
           if (key) { // click a column title to sort by it (again = the other way)
             c.className = "sortable" + (S.sort.indexOf(key) === 0 ? " on" : ""); c.title = "Sort by " + h.toLowerCase(); c.tabIndex = 0;
             var go = function () { var d = key === "name" ? ["name", "name-z"] : [key + "-desc", key + "-asc"]; S.sort = S.sort === d[0] ? d[1] : d[0]; sortSel.value = S.sort; render(); };
@@ -1028,7 +1020,7 @@
           var c5 = el("td"); var gb = el("button", "btn small", "Apply"); gb.type = "button"; gb.addEventListener("click", function () { api.grantCoins(u.username, amt.value).then(function () { N.toast("Coins updated"); draw(); }, function (x) { N.toast(x.message); }); }); c5.appendChild(gb); tr.appendChild(c5);
           if (u.banned) { c1.appendChild(document.createTextNode(" ")); c1.appendChild(el("span", "badge admin", "banned")); }
           tr.appendChild(el("td", "", String(u.warnings || 0)));
-          tr.appendChild(el("td", "", String(u.matches || 0)));
+          tr.appendChild(el("td", "", String(u.hearts || 0)));
           tr.appendChild(el("td", "", N.played(u.played)));
           var c7 = el("td"); var mods = el("div", "mod-row"); modButtons(mods, u, me, draw, "small"); c7.appendChild(mods); tr.appendChild(c7);
           tb.appendChild(tr);
