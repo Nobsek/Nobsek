@@ -43,12 +43,16 @@
     else { node.classList.remove("name-grad"); node.style.backgroundImage = ""; node.style.color = c[0]; }
     return node;
   }
+  function played(sec) { // time played: "3 h 20 min", "45 min"
+    sec = Math.max(0, Math.floor(sec || 0)); var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+    return h ? h + " h " + (m ? m + " min" : "") : m ? m + " min" : sec ? "< 1 min" : "0 min";
+  }
   function badges(u) {
     var f = document.createDocumentFragment();
     if (u.role && u.role !== "player") { f.appendChild(el("span", "badge " + u.role, u.role)); }
     else if (u.vip && !u.supporter) { f.appendChild(el("span", "badge vip", "VIP")); }
     if (u.supporter) { f.appendChild(el("span", "badge grade " + (u.supporter === "supporter_plus" ? "g-patreon-plus" : "g-patreon"), u.supporter === "supporter_plus" ? "SUPPORTER+" : "SUPPORTER")); } // Patreon supporter
-    (u.tops || []).forEach(function (k) { if (k === "rich" || k === "match") { var b = el("span", "badge top-" + k, k === "rich" ? "RICH" : "MATCH"); b.title = k === "rich" ? "Has the most coins on Nobsek" : "Has the most matches on Nobsek"; f.appendChild(b); } }); // title holders
+    (u.tops || []).forEach(function (k) { if (k === "rich" || k === "match" || k === "legend") { var b = el("span", "badge top-" + k, k.toUpperCase()); b.title = k === "rich" ? "Has the most coins on Nobsek" : k === "match" ? "Has the most matches on Nobsek" : "Has played Nobsek the longest"; f.appendChild(b); } }); // title holders
     if (u.grade && !(u.supporter && /^patreon/.test(u.grade))) { f.appendChild(el("span", "badge grade g-" + u.grade.replace("+", "-plus"), u.grade.toUpperCase())); }
     return f;
   }
@@ -70,9 +74,9 @@
     if (!vid || !/^[a-z0-9]{16,40}$/.test(vid)) { vid = ""; for (var vi = 0; vi < 24; vi++) { vid += "abcdefghijklmnopqrstuvwxyz0123456789".charAt(Math.floor(Math.random() * 36)); } remember("nobsek-vid", vid); }
     api.visit(vid).catch(function () { /* stats only */ });
   }
-  window.N = { $: $, $$: $$, el: el, ago: ago, avatar: avatar, fillAvatar: fillAvatar, badges: badges, nameColor: nameColor, toast: toast, go: go, copy: copy, cfg: cfg, remember: remember, me: null };
+  window.N = { $: $, $$: $$, el: el, ago: ago, avatar: avatar, fillAvatar: fillAvatar, badges: badges, played: played, nameColor: nameColor, toast: toast, go: go, copy: copy, cfg: cfg, remember: remember, me: null };
 
-  var NAV = [["play.html", "Play", "play"], ["match.html", "Match", "match"], ["messages.html", "Messages", "messages"], ["players.html", "Players", "players"], ["shop.html", "Shop", "shop"], ["vip.html", "VIP", "vip"], ["updates.html", "Updates", "updates"], ["faq.html", "FAQ", "faq"]];
+  var NAV = [["play.html", "Play", "play"], ["match.html", "Match", "match"], ["messages.html", "Messages", "messages"], ["players.html", "Players", "players"], ["leaderboard.html", "Leaderboard", "leaderboard"], ["shop.html", "Shop", "shop"], ["vip.html", "VIP", "vip"], ["updates.html", "Updates", "updates"], ["faq.html", "FAQ", "faq"]];
 
   function build(me) {
     N.me = me;

@@ -378,6 +378,41 @@
     inp.addEventListener("input", function () { draw(false); }); more.addEventListener("click", function () { draw(true); }); draw(false);
   };
 
+  /* LEADERBOARD (public): who played the most, has the most coins, the most matches */
+  P.leaderboard = function () {
+    var w = section("narrow"); head(w, "Leaderboard", "Top players", "Who played the most, who has the most coins and who has the most matches. The first of each list gets a title shown next to their name: LEGEND, RICH and MATCH.");
+    if (!api.leaderboard) { var n0 = el("div", "notice"); n0.appendChild(el("p", "", "The leaderboard works when the server is connected.")); w.appendChild(n0); return; }
+    var KINDS = [["time", "Time played", "LEGEND"], ["coins", "Coins", "RICH"], ["matches", "Matches", "MATCH"]];
+    var by = KINDS.some(function (k) { return k[0] === qs("by"); }) ? qs("by") : "time";
+    var seg = el("div", "seg board-seg"); seg.setAttribute("role", "tablist"); w.appendChild(seg);
+    var list = el("ol", "board"); w.appendChild(list);
+    var note = el("p", "hint board-note", ""); w.appendChild(note);
+    KINDS.forEach(function (k) {
+      var b = el("button", "", k[1]); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(k[0] === by));
+      b.addEventListener("click", function () { by = k[0]; Array.prototype.forEach.call(seg.children, function (x) { x.setAttribute("aria-selected", String(x === b)); }); try { history.replaceState(null, "", "?by=" + by); } catch (e) { /* ignore */ } draw(); });
+      seg.appendChild(b);
+    });
+    var ask = 0;
+    function draw() {
+      var mine = ++ask; list.textContent = ""; list.appendChild(el("li", "muted", "Loading..."));
+      api.leaderboard(by).then(function (r) {
+        if (mine !== ask) { return; }
+        list.textContent = "";
+        if (!r.rows.length) { list.appendChild(el("li", "muted", by === "time" ? "Nobody has played yet." : "Nobody yet.")); }
+        r.rows.forEach(function (u, i) {
+          var li = el("li", "board-row" + (i < 3 ? " top" + (i + 1) : ""));
+          li.appendChild(el("span", "board-rank", String(i + 1)));
+          var a = el("a", "board-who"); a.href = "player.html?name=" + encodeURIComponent(u.username); a.appendChild(N.avatar(u, "mid"));
+          var tx = el("span", "board-text"); var nm = el("span", "board-name", u.username); N.nameColor(nm, u); tx.appendChild(nm); var bd = el("span", "board-badges"); bd.appendChild(N.badges(u)); if (bd.childNodes.length) { tx.appendChild(bd); } a.appendChild(tx); li.appendChild(a);
+          li.appendChild(el("span", "board-score", by === "time" ? N.played(u.score) : by === "coins" ? "🪙 " + u.score.toLocaleString("en-US") : u.score + (u.score === 1 ? " match" : " matches")));
+          list.appendChild(li);
+        });
+        note.textContent = "Top 50. Updated every minute." + (by === "time" ? " Time is counted while you are in a game server." : "");
+      }, function (x) { if (mine === ask) { list.textContent = ""; list.appendChild(el("li", "muted", x.message)); } });
+    }
+    draw();
+  };
+
   /* ONE PLAYER */
   P.player = function (me) {
     var w = section("narrow"); var name = qs("name");
@@ -402,7 +437,7 @@
           heart.addEventListener("click", function () { heart.disabled = true; api.like(u.username, !u.liked).then(function (r) { u.liked = r.liked; u.likes = r.likes; heart.textContent = (r.liked ? "❤️ " : "🤍 ") + r.likes; heart.classList.toggle("on", r.liked); heart.disabled = false; if (r.matched) { N.toast("It's a match with " + u.username + "!"); } }, function (x) { heart.disabled = false; N.toast(x.message); }); }); }
         card.appendChild(heart);
       }
-      var kv = el("dl", "kv"); [["Joined", new Date(u.joined).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })], ["Last seen", u.online ? "Online now" : N.ago(u.last)]].forEach(function (x) { kv.appendChild(el("dt", "", x[0])); kv.appendChild(el("dd", "", x[1])); }); card.appendChild(kv);
+      var kv = el("dl", "kv"); [["Joined", new Date(u.joined).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })], ["Last seen", u.online ? "Online now" : N.ago(u.last)]].concat(u.played != null ? [["Time played", N.played(u.played)]] : []).forEach(function (x) { kv.appendChild(el("dt", "", x[0])); kv.appendChild(el("dd", "", x[1])); }); card.appendChild(kv);
       /* friends row */
       if (u.friends && (u.friendCount || u.self)) {
         var fh = el(u.self ? "a" : "p", "friends-head", "Friends (" + (u.friendCount || 0) + ")"); if (u.self) { fh.href = "friends.html"; fh.appendChild(el("span", "chev", "›")); }
@@ -928,11 +963,11 @@
     var GRADES = [["patreon", "PATREON"], ["patreon+", "PATREON+"], ["supporter", "SUPPORTER"], ["supporter+", "SUPPORTER+"], ["vip+", "VIP+"]];
     [["Everyone", [["all", "Everyone"]]],
      ["Roles", api.ROLES.slice().reverse().map(function (r) { return ["role:" + r, r.charAt(0).toUpperCase() + r.slice(1) + (r === "player" ? "s (no role)" : r === "vip" ? " (role)" : "s")]; })],
-     ["Status", [["vipnow", "VIP now (role, pass or Patreon)"], ["supporter", "Patreon supporters"], ["banned", "Banned"], ["warned", "With warnings"], ["matched", "With matches"], ["tops", "RICH and MATCH"]]],
+     ["Status", [["vipnow", "VIP now (role, pass or Patreon)"], ["supporter", "Patreon supporters"], ["banned", "Banned"], ["warned", "With warnings"], ["matched", "With matches"], ["tops", "LEGEND, RICH and MATCH"]]],
      ["Grades", GRADES.map(function (g) { return ["grade:" + g[0], g[1]]; }).concat([["grade:", "No grade"]])]
     ].forEach(function (grp) { var og = el("optgroup"); og.label = grp[0]; grp[1].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; og.appendChild(x); }); showSel.appendChild(og); });
     var sortSel = el("select", "select"); sortSel.setAttribute("aria-label", "Sort");
-    [["old", "Oldest accounts first"], ["new", "Newest accounts first"], ["name", "Name A to Z"], ["name-z", "Name Z to A"], ["coins-desc", "Most coins"], ["coins-asc", "Fewest coins"], ["warnings-desc", "Most warnings"], ["warnings-asc", "Fewest warnings"], ["matches-desc", "Most matches"], ["matches-asc", "Fewest matches"], ["seen", "Last seen"]].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; sortSel.appendChild(x); });
+    [["old", "Oldest accounts first"], ["new", "Newest accounts first"], ["name", "Name A to Z"], ["name-z", "Name Z to A"], ["coins-desc", "Most coins"], ["coins-asc", "Fewest coins"], ["warnings-desc", "Most warnings"], ["warnings-asc", "Fewest warnings"], ["matches-desc", "Most matches"], ["matches-asc", "Fewest matches"], ["played-desc", "Most time played"], ["played-asc", "Least time played"], ["seen", "Last seen"]].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; sortSel.appendChild(x); });
     showSel.value = S.show; if (showSel.value !== S.show) { S.show = "all"; showSel.value = "all"; }
     sortSel.value = S.sort; if (sortSel.value !== S.sort) { S.sort = "old"; sortSel.value = "old"; }
     var countEl = el("span", "hint", "");
@@ -962,7 +997,7 @@
       var f = { old: function (a, b) { return a.joined - b.joined; }, "new": function (a, b) { return b.joined - a.joined; },
         name: function (a, b) { return a.username.localeCompare(b.username); }, "name-z": function (a, b) { return b.username.localeCompare(a.username); },
         "coins-desc": num("coins", -1), "coins-asc": num("coins", 1), "warnings-desc": num("warnings", -1), "warnings-asc": num("warnings", 1),
-        "matches-desc": num("matches", -1), "matches-asc": num("matches", 1), seen: function (a, b) { return (b.last || 0) - (a.last || 0); } }[k];
+        "matches-desc": num("matches", -1), "matches-asc": num("matches", 1), "played-desc": num("played", -1), "played-asc": num("played", 1), seen: function (a, b) { return (b.last || 0) - (a.last || 0); } }[k];
       return f ? list.slice().sort(f) : list;
     }
     function draw() { api.adminUsers().then(function (us) { all = us; render(); }, function (e) { box.textContent = e.message; }); }
@@ -972,8 +1007,8 @@
       countEl.textContent = us.length === all.length ? all.length + " players" : us.length + " of " + all.length + " players";
       (function () {
         box.textContent = ""; var t = el("table", "table"); var th = el("thead"); var hr = el("tr");
-        ["Player", "Role"].concat(me.role === "owner" && api.setGrade ? ["Grade"] : []).concat(["Coins", "Give coins", "", "Warnings", "Matches", "Moderation"]).forEach(function (h) {
-          var c = el("th", "", h), key = { Coins: "coins", Warnings: "warnings", Matches: "matches", Player: "name" }[h];
+        ["Player", "Role"].concat(me.role === "owner" && api.setGrade ? ["Grade"] : []).concat(["Coins", "Give coins", "", "Warnings", "Matches", "Played", "Moderation"]).forEach(function (h) {
+          var c = el("th", "", h), key = { Coins: "coins", Warnings: "warnings", Matches: "matches", Played: "played", Player: "name" }[h];
           if (key) { // click a column title to sort by it (again = the other way)
             c.className = "sortable" + (S.sort.indexOf(key) === 0 ? " on" : ""); c.title = "Sort by " + h.toLowerCase(); c.tabIndex = 0;
             var go = function () { var d = key === "name" ? ["name", "name-z"] : [key + "-desc", key + "-asc"]; S.sort = S.sort === d[0] ? d[1] : d[0]; sortSel.value = S.sort; render(); };
@@ -994,6 +1029,7 @@
           if (u.banned) { c1.appendChild(document.createTextNode(" ")); c1.appendChild(el("span", "badge admin", "banned")); }
           tr.appendChild(el("td", "", String(u.warnings || 0)));
           tr.appendChild(el("td", "", String(u.matches || 0)));
+          tr.appendChild(el("td", "", N.played(u.played)));
           var c7 = el("td"); var mods = el("div", "mod-row"); modButtons(mods, u, me, draw, "small"); c7.appendChild(mods); tr.appendChild(c7);
           tb.appendChild(tr);
         });
