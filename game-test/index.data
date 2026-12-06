@@ -325261,6 +325261,9 @@ dots Hard7_7 1
 spawn HardFinish cube 60.00 72.80 508.80  12 1 12  1 0.8 0.2
 dots HardFinish 1
 bake
+
+# Neige sur toute la map (dessus du decor) : les pas y laissent des traces qui se rebouchent toutes seules
+snow -100 -100 100 100 0.6
 # Monde principal : terrain a plusieurs niveaux, cabane en bois, arbres et lampadaires (genere par un script).
 clear
 spawn Ground1 cube -79.00 -0.50 0.00  42.00 1.00 200.00  0.6 0.6 0.6 grass 10
@@ -325782,3 +325785,505 @@ spawn Block3 cube  0 3 -36  6 6 6  0.25 0.55 0.80
 dots Block1 1
 dots Block2 1
 dots Block3 1
+# Monde principal : terrain a plusieurs niveaux, cabane en bois, arbres et lampadaires (genere par un script).
+clear
+spawn Ground1 cube -79.00 -0.50 0.00  42.00 1.00 200.00  0.6 0.6 0.6 grass 10
+spawn Ground2 cube 39.00 -0.50 0.00  122.00 1.00 200.00  0.6 0.6 0.6 grass 10
+spawn Ground3 cube -40.00 -0.50 -44.00  36.00 1.00 112.00  0.6 0.6 0.6 grass 10
+spawn Ground4 cube -40.00 -0.50 74.00  36.00 1.00 52.00  0.6 0.6 0.6 grass 10
+spawn PlazaFloorN cube -40.00 -4.50 18.00  36.00 1.00 12.00  0.6 0.6 0.6 paving 6
+spawn PlazaFloorS cube -40.00 -4.50 42.00  36.00 1.00 12.00  0.6 0.6 0.6 paving 6
+spawn PlazaFloorW cube -53.00 -4.50 30.00  10.00 1.00 12.00  0.6 0.6 0.6 paving 6
+spawn PlazaFloorE cube -29.00 -4.50 30.00  14.00 1.00 12.00  0.6 0.6 0.6 paving 6
+spawn PoolFloor cube -42.00 -7.00 30.00  12.00 1.00 12.00  0.6 0.6 0.6 paving 4
+spawn PoolWallN cube -42.00 -5.25 24.25  12.00 2.50 0.50  0.6 0.6 0.6 rock 3
+spawn PoolWallS cube -42.00 -5.25 35.75  12.00 2.50 0.50  0.6 0.6 0.6 rock 3
+spawn PoolWallW cube -47.75 -5.25 30.00  0.50 2.50 11.00  0.6 0.6 0.6 rock 3
+spawn PoolWallE cube -36.25 -5.25 30.00  0.50 2.50 11.00  0.6 0.6 0.6 rock 3
+spawn PoolStep1 cube -39.25 -6.10 30.00  1.50 0.80 4.00  0.6 0.6 0.6 paving 2
+spawn PoolStep2 cube -37.75 -5.70 30.00  1.50 1.60 4.00  0.6 0.6 0.6 paving 2
+spawn PlazaWallW cube -57.25 -2.00 30.00  1.50 4.00 36.00  0.6 0.6 0.6 rock 6
+spawn PlazaWallN cube -40.00 -2.00 12.75  36.00 4.00 1.50  0.6 0.6 0.6 rock 6
+spawn PlazaWallS cube -40.00 -2.00 47.25  36.00 4.00 1.50  0.6 0.6 0.6 rock 6
+spawn PlazaWallE1 cube -22.75 -2.00 19.50  1.50 4.00 15.00  0.6 0.6 0.6 rock 6
+spawn PlazaWallE2 cube -22.75 -2.00 40.50  1.50 4.00 15.00  0.6 0.6 0.6 rock 6
+spawn Step1 cube -22.60 -2.00 30.00  1.20 4.00 6.00  0.6 0.6 0.6 paving 4
+spawn Step2 cube -23.80 -2.25 30.00  1.20 3.50 6.00  0.6 0.6 0.6 paving 4
+spawn Step3 cube -25.00 -2.50 30.00  1.20 3.00 6.00  0.6 0.6 0.6 paving 4
+spawn Step4 cube -26.20 -2.75 30.00  1.20 2.50 6.00  0.6 0.6 0.6 paving 4
+spawn Step5 cube -27.40 -3.00 30.00  1.20 2.00 6.00  0.6 0.6 0.6 paving 4
+spawn Step6 cube -28.60 -3.25 30.00  1.20 1.50 6.00  0.6 0.6 0.6 paving 4
+spawn Step7 cube -29.80 -3.50 30.00  1.20 1.00 6.00  0.6 0.6 0.6 paving 4
+spawn Step8 cube -31.00 -3.75 30.00  1.20 0.50 6.00  0.6 0.6 0.6 paving 4
+spawn Pond cube -42.00 -5.30 30.00  11.00 2.40 11.00  0.16 0.36 0.46
+water Pond 1
+collide Pond 0
+spawn PondRim1 cube -42.00 -3.80 23.50  14.00 0.40 1.00  0.6 0.6 0.6 rock 3
+spawn PondRim2 cube -42.00 -3.80 36.50  14.00 0.40 1.00  0.6 0.6 0.6 rock 3
+spawn PondRim3 cube -48.50 -3.80 30.00  1.00 0.40 12.00  0.6 0.6 0.6 rock 3
+spawn PondRim4 cube -35.50 -3.80 30.00  1.00 0.40 12.00  0.6 0.6 0.6 rock 3
+spawn Bench1 cube -54.25 -3.60 24.00  1.50 0.80 8.00  0.6 0.6 0.6 planks 3
+spawn Bench2 cube -54.25 -3.60 36.00  1.50 0.80 8.00  0.6 0.6 0.6 planks 3
+spawn LampPost9 cube -42.00 -1.40 18.00  0.35 5.20 0.35  0.12 0.11 0.1
+spawn LampGlow10 sphere -42.00 1.40 18.00  0.90 0.90 0.90  1 0.82 0.55
+glow LampGlow10 1
+collide LampGlow10 0
+light Light11 -42.00 1.30 18.00 1 0.78 0.5 8 26
+spawn TerraceA cube 60.00 1.45 -15.00  60.00 2.90 70.00  0.6 0.6 0.6 rock 6
+spawn TerraceAGrass cube 60.00 3.00 -15.00  59.20 0.20 69.20  0.6 0.6 0.6 grass 10
+spawn Step12 cube 29.40 1.55 -15.00  1.20 3.10 6.00  0.6 0.6 0.6 paving 4
+spawn Step13 cube 28.20 1.29 -15.00  1.20 2.58 6.00  0.6 0.6 0.6 paving 4
+spawn Step14 cube 27.00 1.03 -15.00  1.20 2.07 6.00  0.6 0.6 0.6 paving 4
+spawn Step15 cube 25.80 0.78 -15.00  1.20 1.55 6.00  0.6 0.6 0.6 paving 4
+spawn Step16 cube 24.60 0.52 -15.00  1.20 1.03 6.00  0.6 0.6 0.6 paving 4
+spawn Step17 cube 23.40 0.26 -15.00  1.20 0.52 6.00  0.6 0.6 0.6 paving 4
+spawn TerraceB cube 75.00 4.50 -31.00  26.00 2.80 30.00  0.6 0.6 0.6 rock 6
+spawn TerraceBGrass cube 75.00 6.00 -31.00  25.20 0.20 29.20  0.6 0.6 0.6 grass 10
+spawn Step18 cube 61.40 4.60 -30.00  1.20 3.00 5.00  0.6 0.6 0.6 paving 4
+spawn Step19 cube 60.20 4.35 -30.00  1.20 2.50 5.00  0.6 0.6 0.6 paving 4
+spawn Step20 cube 59.00 4.10 -30.00  1.20 2.00 5.00  0.6 0.6 0.6 paving 4
+spawn Step21 cube 57.80 3.85 -30.00  1.20 1.50 5.00  0.6 0.6 0.6 paving 4
+spawn Step22 cube 56.60 3.60 -30.00  1.20 1.00 5.00  0.6 0.6 0.6 paving 4
+spawn Step23 cube 55.40 3.35 -30.00  1.20 0.50 5.00  0.6 0.6 0.6 paving 4
+spawn CabinFloor cube 46.00 3.20 2.00  16.00 0.20 16.00  0.6 0.6 0.6 woodfloor 4
+spawn CabinWallN cube 46.00 6.60 -5.70  16.00 7.00 0.60  0.6 0.6 0.6 woodwall 4
+spawn CabinWallE cube 53.70 6.60 2.00  0.60 7.00 16.00  0.6 0.6 0.6 woodwall 4
+spawn CabinWallS1 cube 41.00 6.60 9.70  6.00 7.00 0.60  0.6 0.6 0.6 woodwall 4
+spawn CabinWallS2 cube 51.50 6.60 9.70  5.00 7.00 0.60  0.6 0.6 0.6 woodwall 4
+spawn CabinWallS3 cube 46.50 4.20 9.70  5.00 2.20 0.60  0.6 0.6 0.6 woodwall 4
+spawn CabinWallS4 cube 46.50 9.10 9.70  5.00 2.00 0.60  0.6 0.6 0.6 woodwall 4
+spawn CabinWallW1 cube 38.30 6.60 -3.00  0.60 7.00 6.00  0.6 0.6 0.6 woodwall 4
+spawn CabinWallW2 cube 38.30 6.60 7.25  0.60 7.00 5.50  0.6 0.6 0.6 woodwall 4
+spawn CabinWallW3 cube 38.30 9.30 2.25  0.60 1.60 4.50  0.6 0.6 0.6 woodwall 4
+spawn CabinRoof cube 46.00 10.45 2.00  18.00 0.70 18.00  0.6 0.6 0.6 planks 4
+spawn CabinTable cube 48.00 4.40 0.50  4.00 2.20 3.00  0.6 0.6 0.6 planks 2
+spawn CabinBed cube 50.90 3.90 -1.40  5.00 1.20 8.00  0.6 0.6 0.6 planks 2
+spawn CabinMattress cube 50.90 4.70 -1.40  4.60 0.40 7.60  0.86 0.84 0.8
+light CabinLight 46 8.90 2 1 0.72 0.45 9 18
+spawn CabinBulb sphere 46.00 9.40 2.00  0.60 0.60 0.60  1 0.8 0.55
+glow CabinBulb 1
+collide CabinBulb 0
+spawn Hill cube -74.00 0.95 -55.00  32.00 1.90 40.00  0.6 0.6 0.6 rock 6
+spawn HillGrass cube -74.00 2.00 -55.00  31.20 0.20 39.20  0.6 0.6 0.6 grass 10
+spawn Step24 cube -57.40 1.05 -55.00  1.20 2.10 6.00  0.6 0.6 0.6 paving 4
+spawn Step25 cube -56.20 0.79 -55.00  1.20 1.58 6.00  0.6 0.6 0.6 paving 4
+spawn Step26 cube -55.00 0.53 -55.00  1.20 1.05 6.00  0.6 0.6 0.6 paving 4
+spawn Step27 cube -53.80 0.26 -55.00  1.20 0.52 6.00  0.6 0.6 0.6 paving 4
+spawn PathN cube 0.00 0.04 -46.50  6.00 0.08 87.00  0.6 0.6 0.6 dirt 6
+spawn PathE cube 12.90 0.04 -15.00  19.80 0.08 6.00  0.6 0.6 0.6 dirt 6
+spawn PathW cube -12.50 0.04 30.00  19.00 0.08 6.00  0.6 0.6 0.6 dirt 6
+spawn PathW2 cube 0.00 0.04 15.00  6.00 0.08 36.00  0.6 0.6 0.6 dirt 6
+spawn PathNW cube -27.90 0.04 -55.00  49.80 0.08 6.00  0.6 0.6 0.6 dirt 6
+spawn Trunk28 cube -20.00 3.50 -30.00  1.20 7.00 1.20  0.6 0.6 0.6 bark 3
+spawn Leaves29 sphere -20.00 9.00 -30.00  7.00 6.00 7.00  0.24 0.45 0.2
+spawn Leaves30 sphere -18.40 11.00 -30.80  5.00 4.50 5.00  0.32 0.56 0.25
+spawn Leaves31 sphere -21.40 10.50 -28.80  4.50 4.00 4.50  0.27 0.5 0.22
+collide Leaves31 0
+collide Leaves30 0
+collide Leaves29 0
+spawn Trunk32 cube 18.00 3.85 -40.00  1.32 7.70 1.32  0.6 0.6 0.6 bark 3
+spawn Leaves33 sphere 18.00 9.90 -40.00  7.70 6.60 7.70  0.27 0.5 0.22
+spawn Leaves34 sphere 19.76 12.10 -40.88  5.50 4.95 5.50  0.24 0.45 0.2
+spawn Leaves35 sphere 16.46 11.55 -38.68  4.95 4.40 4.95  0.32 0.56 0.25
+collide Leaves35 0
+collide Leaves34 0
+collide Leaves33 0
+spawn Trunk36 cube -14.00 3.15 -70.00  1.08 6.30 1.08  0.6 0.6 0.6 bark 3
+spawn Leaves37 sphere -14.00 8.10 -70.00  6.30 5.40 6.30  0.32 0.56 0.25
+spawn Leaves38 sphere -12.56 9.90 -70.72  4.50 4.05 4.50  0.27 0.5 0.22
+spawn Leaves39 sphere -15.26 9.45 -68.92  4.05 3.60 4.05  0.24 0.45 0.2
+collide Leaves39 0
+collide Leaves38 0
+collide Leaves37 0
+spawn Trunk40 cube 22.00 3.50 -75.00  1.20 7.00 1.20  0.6 0.6 0.6 bark 3
+spawn Leaves41 sphere 22.00 9.00 -75.00  7.00 6.00 7.00  0.24 0.45 0.2
+spawn Leaves42 sphere 23.60 11.00 -75.80  5.00 4.50 5.00  0.32 0.56 0.25
+spawn Leaves43 sphere 20.60 10.50 -73.80  4.50 4.00 4.50  0.27 0.5 0.22
+collide Leaves43 0
+collide Leaves42 0
+collide Leaves41 0
+spawn Trunk44 cube -75.00 5.95 -55.00  1.32 7.70 1.32  0.6 0.6 0.6 bark 3
+spawn Leaves45 sphere -75.00 12.00 -55.00  7.70 6.60 7.70  0.27 0.5 0.22
+spawn Leaves46 sphere -73.24 14.20 -55.88  5.50 4.95 5.50  0.24 0.45 0.2
+spawn Leaves47 sphere -76.54 13.65 -53.68  4.95 4.40 4.95  0.32 0.56 0.25
+collide Leaves47 0
+collide Leaves46 0
+collide Leaves45 0
+spawn Trunk48 cube -80.00 5.25 -42.00  1.08 6.30 1.08  0.6 0.6 0.6 bark 3
+spawn Leaves49 sphere -80.00 10.20 -42.00  6.30 5.40 6.30  0.32 0.56 0.25
+spawn Leaves50 sphere -78.56 12.00 -42.72  4.50 4.05 4.50  0.27 0.5 0.22
+spawn Leaves51 sphere -81.26 11.55 -40.92  4.05 3.60 4.05  0.24 0.45 0.2
+collide Leaves51 0
+collide Leaves50 0
+collide Leaves49 0
+spawn Trunk52 cube -68.00 5.60 -66.00  1.20 7.00 1.20  0.6 0.6 0.6 bark 3
+spawn Leaves53 sphere -68.00 11.10 -66.00  7.00 6.00 7.00  0.24 0.45 0.2
+spawn Leaves54 sphere -66.40 13.10 -66.80  5.00 4.50 5.00  0.32 0.56 0.25
+spawn Leaves55 sphere -69.40 12.60 -64.80  4.50 4.00 4.50  0.27 0.5 0.22
+collide Leaves55 0
+collide Leaves54 0
+collide Leaves53 0
+spawn Trunk56 cube -75.00 4.20 10.00  1.44 8.40 1.44  0.6 0.6 0.6 bark 3
+spawn Leaves57 sphere -75.00 10.80 10.00  8.40 7.20 8.40  0.27 0.5 0.22
+spawn Leaves58 sphere -73.08 13.20 9.04  6.00 5.40 6.00  0.24 0.45 0.2
+spawn Leaves59 sphere -76.68 12.60 11.44  5.40 4.80 5.40  0.32 0.56 0.25
+collide Leaves59 0
+collide Leaves58 0
+collide Leaves57 0
+spawn Trunk60 cube -85.00 3.50 60.00  1.20 7.00 1.20  0.6 0.6 0.6 bark 3
+spawn Leaves61 sphere -85.00 9.00 60.00  7.00 6.00 7.00  0.32 0.56 0.25
+spawn Leaves62 sphere -83.40 11.00 59.20  5.00 4.50 5.00  0.27 0.5 0.22
+spawn Leaves63 sphere -86.40 10.50 61.20  4.50 4.00 4.50  0.24 0.45 0.2
+collide Leaves63 0
+collide Leaves62 0
+collide Leaves61 0
+spawn Trunk64 cube -10.00 3.85 65.00  1.32 7.70 1.32  0.6 0.6 0.6 bark 3
+spawn Leaves65 sphere -10.00 9.90 65.00  7.70 6.60 7.70  0.24 0.45 0.2
+spawn Leaves66 sphere -8.24 12.10 64.12  5.50 4.95 5.50  0.32 0.56 0.25
+spawn Leaves67 sphere -11.54 11.55 66.32  4.95 4.40 4.95  0.27 0.5 0.22
+collide Leaves67 0
+collide Leaves66 0
+collide Leaves65 0
+spawn Trunk68 cube 15.00 3.15 50.00  1.08 6.30 1.08  0.6 0.6 0.6 bark 3
+spawn Leaves69 sphere 15.00 8.10 50.00  6.30 5.40 6.30  0.27 0.5 0.22
+spawn Leaves70 sphere 16.44 9.90 49.28  4.50 4.05 4.50  0.24 0.45 0.2
+spawn Leaves71 sphere 13.74 9.45 51.08  4.05 3.60 4.05  0.32 0.56 0.25
+collide Leaves71 0
+collide Leaves70 0
+collide Leaves69 0
+spawn Trunk72 cube 40.00 4.20 60.00  1.44 8.40 1.44  0.6 0.6 0.6 bark 3
+spawn Leaves73 sphere 40.00 10.80 60.00  8.40 7.20 8.40  0.32 0.56 0.25
+spawn Leaves74 sphere 41.92 13.20 59.04  6.00 5.40 6.00  0.27 0.5 0.22
+spawn Leaves75 sphere 38.32 12.60 61.44  5.40 4.80 5.40  0.24 0.45 0.2
+collide Leaves75 0
+collide Leaves74 0
+collide Leaves73 0
+spawn Trunk76 cube 70.00 3.50 45.00  1.20 7.00 1.20  0.6 0.6 0.6 bark 3
+spawn Leaves77 sphere 70.00 9.00 45.00  7.00 6.00 7.00  0.24 0.45 0.2
+spawn Leaves78 sphere 71.60 11.00 44.20  5.00 4.50 5.00  0.32 0.56 0.25
+spawn Leaves79 sphere 68.60 10.50 46.20  4.50 4.00 4.50  0.27 0.5 0.22
+collide Leaves79 0
+collide Leaves78 0
+collide Leaves77 0
+spawn Trunk80 cube 80.00 3.50 -70.00  1.20 7.00 1.20  0.6 0.6 0.6 bark 3
+spawn Leaves81 sphere 80.00 9.00 -70.00  7.00 6.00 7.00  0.27 0.5 0.22
+spawn Leaves82 sphere 81.60 11.00 -70.80  5.00 4.50 5.00  0.24 0.45 0.2
+spawn Leaves83 sphere 78.60 10.50 -68.80  4.50 4.00 4.50  0.32 0.56 0.25
+collide Leaves83 0
+collide Leaves82 0
+collide Leaves81 0
+spawn Trunk84 cube 45.00 3.15 -80.00  1.08 6.30 1.08  0.6 0.6 0.6 bark 3
+spawn Leaves85 sphere 45.00 8.10 -80.00  6.30 5.40 6.30  0.32 0.56 0.25
+spawn Leaves86 sphere 46.44 9.90 -80.72  4.50 4.05 4.50  0.27 0.5 0.22
+spawn Leaves87 sphere 43.74 9.45 -78.92  4.05 3.60 4.05  0.24 0.45 0.2
+collide Leaves87 0
+collide Leaves86 0
+collide Leaves85 0
+spawn Trunk88 cube -40.00 3.50 80.00  1.20 7.00 1.20  0.6 0.6 0.6 bark 3
+spawn Leaves89 sphere -40.00 9.00 80.00  7.00 6.00 7.00  0.24 0.45 0.2
+spawn Leaves90 sphere -38.40 11.00 79.20  5.00 4.50 5.00  0.32 0.56 0.25
+spawn Leaves91 sphere -41.40 10.50 81.20  4.50 4.00 4.50  0.27 0.5 0.22
+collide Leaves91 0
+collide Leaves90 0
+collide Leaves89 0
+spawn Trunk92 cube 10.00 2.80 15.00  0.96 5.60 0.96  0.6 0.6 0.6 bark 3
+spawn Leaves93 sphere 10.00 7.20 15.00  5.60 4.80 5.60  0.27 0.5 0.22
+spawn Leaves94 sphere 11.28 8.80 14.36  4.00 3.60 4.00  0.24 0.45 0.2
+spawn Leaves95 sphere 8.88 8.40 15.96  3.60 3.20 3.60  0.32 0.56 0.25
+collide Leaves95 0
+collide Leaves94 0
+collide Leaves93 0
+spawn Trunk96 cube 84.00 8.90 -22.00  0.96 5.60 0.96  0.6 0.6 0.6 bark 3
+spawn Leaves97 sphere 84.00 13.30 -22.00  5.60 4.80 5.60  0.32 0.56 0.25
+spawn Leaves98 sphere 85.28 14.90 -22.64  4.00 3.60 4.00  0.27 0.5 0.22
+spawn Leaves99 sphere 82.88 14.50 -21.04  3.60 3.20 3.60  0.24 0.45 0.2
+collide Leaves99 0
+collide Leaves98 0
+collide Leaves97 0
+spawn Trunk100 cube 75.00 6.60 10.00  1.20 7.00 1.20  0.6 0.6 0.6 bark 3
+spawn Leaves101 sphere 75.00 12.10 10.00  7.00 6.00 7.00  0.24 0.45 0.2
+spawn Leaves102 sphere 76.60 14.10 9.20  5.00 4.50 5.00  0.32 0.56 0.25
+spawn Leaves103 sphere 73.60 13.60 11.20  4.50 4.00 4.50  0.27 0.5 0.22
+collide Leaves103 0
+collide Leaves102 0
+collide Leaves101 0
+spawn LampPost104 cube 4.00 2.60 -50.00  0.35 5.20 0.35  0.12 0.11 0.1
+spawn LampGlow105 sphere 4.00 5.40 -50.00  0.90 0.90 0.90  1 0.82 0.55
+glow LampGlow105 1
+collide LampGlow105 0
+light Light106 4.00 5.30 -50.00 1 0.78 0.5 8 26
+spawn LampPost107 cube -4.00 2.60 -10.00  0.35 5.20 0.35  0.12 0.11 0.1
+spawn LampGlow108 sphere -4.00 5.40 -10.00  0.90 0.90 0.90  1 0.82 0.55
+glow LampGlow108 1
+collide LampGlow108 0
+light Light109 -4.00 5.30 -10.00 1 0.78 0.5 8 26
+spawn LampPost110 cube 26.00 2.60 -20.00  0.35 5.20 0.35  0.12 0.11 0.1
+spawn LampGlow111 sphere 26.00 5.40 -20.00  0.90 0.90 0.90  1 0.82 0.55
+glow LampGlow111 1
+collide LampGlow111 0
+light Light112 26.00 5.30 -20.00 1 0.78 0.5 8 26
+spawn LampPost113 cube 66.00 5.70 -8.00  0.35 5.20 0.35  0.12 0.11 0.1
+spawn LampGlow114 sphere 66.00 8.50 -8.00  0.90 0.90 0.90  1 0.82 0.55
+glow LampGlow114 1
+collide LampGlow114 0
+light Light115 66.00 8.40 -8.00 1 0.78 0.5 8 26
+spawn LampPost116 cube -60.00 4.70 -48.00  0.35 5.20 0.35  0.12 0.11 0.1
+spawn LampGlow117 sphere -60.00 7.50 -48.00  0.90 0.90 0.90  1 0.82 0.55
+glow LampGlow117 1
+collide LampGlow117 0
+light Light118 -60.00 7.40 -48.00 1 0.78 0.5 8 26
+sun -0.45 0.42 -0.6 2.5
+suncolor 1 0.83 0.64
+ambient 0.42 0.45 0.55
+fog 0.0022 0.05
+player 0 3 0
+
+# Obby parkour : depart blanc au nord du spawn, 6 sections, checkpoints verts (tomber ramene au dernier), arrivee doree.
+# Genere par un script ; ObbyCP<n> et ObbyFinish sont reconnus par le moteur.
+spawn ObbyStart cube 0.00 0.50 -96.00  10 1 10  0.95 0.95 0.95
+dots ObbyStart 1
+spawn Obby1_0 cube 0.00 0.50 -105.00  6 1 8  0.35 0.75 0.4
+dots Obby1_0 1
+spawn Obby1_1 cube 0.00 0.50 -115.50  6 1 6  0.35 0.75 0.4
+dots Obby1_1 1
+spawn Obby1_2 cube 0.00 0.50 -125.00  6 1 6  0.35 0.75 0.4
+dots Obby1_2 1
+spawn Obby1_3 cube 0.00 0.50 -134.50  6 1 6  0.35 0.75 0.4
+dots Obby1_3 1
+spawn Obby1_4 cube 0.00 0.50 -144.00  6 1 6  0.35 0.75 0.4
+dots Obby1_4 1
+spawn Obby1_5 cube 0.00 0.50 -153.50  6 1 6  0.35 0.75 0.4
+dots Obby1_5 1
+spawn Obby1_6 cube 0.00 0.50 -163.00  6 1 6  0.35 0.75 0.4
+dots Obby1_6 1
+spawn Obby1_7 cube 0.00 0.50 -172.50  6 1 6  0.35 0.75 0.4
+dots Obby1_7 1
+spawn Obby1_8 cube 0.00 0.50 -182.00  6 1 6  0.35 0.75 0.4
+dots Obby1_8 1
+spawn ObbyCP1 cube 0.00 0.50 -193.00  8 1 8  0.3 0.85 0.45
+dots ObbyCP1 1
+spawn Obby2_1 cube 0.00 3.00 -202.50  5 1 5  0.3 0.55 0.9
+dots Obby2_1 1
+spawn Obby2_2 cube 0.00 5.50 -210.50  5 1 5  0.3 0.55 0.9
+dots Obby2_2 1
+spawn Obby2_3 cube 0.00 8.00 -218.50  5 1 5  0.3 0.55 0.9
+dots Obby2_3 1
+spawn Obby2_4 cube 0.00 10.50 -226.50  5 1 5  0.3 0.55 0.9
+dots Obby2_4 1
+spawn Obby2_5 cube 0.00 13.00 -234.50  5 1 5  0.3 0.55 0.9
+dots Obby2_5 1
+spawn Obby2_6 cube 0.00 15.50 -242.50  5 1 5  0.3 0.55 0.9
+dots Obby2_6 1
+spawn Obby2_7 cube 0.00 18.00 -250.50  5 1 5  0.3 0.55 0.9
+dots Obby2_7 1
+spawn Obby2_8 cube 0.00 20.50 -258.50  5 1 5  0.3 0.55 0.9
+dots Obby2_8 1
+spawn Obby2_9 cube 0.00 23.00 -266.50  5 1 5  0.3 0.55 0.9
+dots Obby2_9 1
+spawn ObbyCP2 cube 0.00 23.00 -276.50  8 1 8  0.3 0.85 0.45
+dots ObbyCP2 1
+spawn Obby3_1 cube 4.00 23.00 -285.50  3 1 3  0.95 0.8 0.25
+dots Obby3_1 1
+spawn Obby3_2 cube 0.00 23.00 -292.00  3 1 3  0.95 0.8 0.25
+dots Obby3_2 1
+spawn Obby3_3 cube 4.00 23.00 -298.50  3 1 3  0.95 0.8 0.25
+dots Obby3_3 1
+spawn Obby3_4 cube 0.00 23.00 -305.00  3 1 3  0.95 0.8 0.25
+dots Obby3_4 1
+spawn Obby3_5 cube 4.00 23.00 -311.50  3 1 3  0.95 0.8 0.25
+dots Obby3_5 1
+spawn Obby3_6 cube 0.00 23.00 -318.00  3 1 3  0.95 0.8 0.25
+dots Obby3_6 1
+spawn Obby3_7 cube 4.00 23.00 -324.50  3 1 3  0.95 0.8 0.25
+dots Obby3_7 1
+spawn Obby3_8 cube 0.00 23.00 -331.00  3 1 3  0.95 0.8 0.25
+dots Obby3_8 1
+spawn Obby3_9 cube 4.00 23.00 -337.50  3 1 3  0.95 0.8 0.25
+dots Obby3_9 1
+spawn Obby3_10 cube 0.00 23.00 -344.00  3 1 3  0.95 0.8 0.25
+dots Obby3_10 1
+spawn ObbyCP3 cube 0.00 23.00 -353.50  8 1 8  0.3 0.85 0.45
+dots ObbyCP3 1
+spawn Obby4_1 cube 3.00 23.00 -366.50  2 1 12  0.65 0.4 0.85
+dots Obby4_1 1
+spawn Obby4_2 cube 0.00 23.00 -381.50  2 1 12  0.65 0.4 0.85
+dots Obby4_2 1
+spawn Obby4_3 cube 3.00 25.00 -396.50  2 1 12  0.65 0.4 0.85
+dots Obby4_3 1
+spawn Obby4_4 cube 0.00 25.00 -411.50  2 1 12  0.65 0.4 0.85
+dots Obby4_4 1
+spawn Obby4_5 cube 3.00 25.00 -426.50  2 1 12  0.65 0.4 0.85
+dots Obby4_5 1
+spawn Obby4_6 cube 0.00 27.00 -441.50  2 1 12  0.65 0.4 0.85
+dots Obby4_6 1
+spawn ObbyCP4 cube 0.00 27.00 -455.00  8 1 8  0.3 0.85 0.45
+dots ObbyCP4 1
+spawn Obby5_1 cube 0.00 29.00 -463.75  2.5 1 2.5  0.95 0.55 0.2
+dots Obby5_1 1
+spawn Obby5_2 cube 0.00 31.00 -469.75  2.5 1 2.5  0.95 0.55 0.2
+dots Obby5_2 1
+spawn Obby5_3 cube 0.00 29.50 -475.75  2.5 1 2.5  0.95 0.55 0.2
+dots Obby5_3 1
+spawn Obby5_4 cube 0.00 31.50 -481.75  2.5 1 2.5  0.95 0.55 0.2
+dots Obby5_4 1
+spawn Obby5_5 cube 0.00 33.50 -487.75  2.5 1 2.5  0.95 0.55 0.2
+dots Obby5_5 1
+spawn Obby5_6 cube 0.00 32.00 -493.75  2.5 1 2.5  0.95 0.55 0.2
+dots Obby5_6 1
+spawn Obby5_7 cube 0.00 34.50 -499.75  2.5 1 2.5  0.95 0.55 0.2
+dots Obby5_7 1
+spawn Obby5_8 cube 0.00 36.50 -505.75  2.5 1 2.5  0.95 0.55 0.2
+dots Obby5_8 1
+spawn Obby5_9 cube 0.00 34.50 -511.75  2.5 1 2.5  0.95 0.55 0.2
+dots Obby5_9 1
+spawn Obby5_10 cube 0.00 36.50 -517.75  2.5 1 2.5  0.95 0.55 0.2
+dots Obby5_10 1
+spawn ObbyCP5 cube 0.00 36.50 -527.00  8 1 8  0.3 0.85 0.45
+dots ObbyCP5 1
+spawn Obby6_1 cube 2.50 38.00 -536.60  2.2 1 2.2  0.9 0.3 0.3
+dots Obby6_1 1
+spawn Obby6_2 cube 0.00 38.00 -543.30  2.2 1 2.2  0.9 0.3 0.3
+dots Obby6_2 1
+spawn Obby6_3 cube 0.00 39.50 -550.00  2.2 1 2.2  0.9 0.3 0.3
+dots Obby6_3 1
+spawn Obby6_4 cube 2.50 39.50 -556.70  2.2 1 2.2  0.9 0.3 0.3
+dots Obby6_4 1
+spawn Obby6_5 cube 0.00 41.00 -563.40  2.2 1 2.2  0.9 0.3 0.3
+dots Obby6_5 1
+spawn Obby6_6 cube 0.00 41.00 -570.10  2.2 1 2.2  0.9 0.3 0.3
+dots Obby6_6 1
+spawn Obby6_7 cube 2.50 42.50 -576.80  2.2 1 2.2  0.9 0.3 0.3
+dots Obby6_7 1
+spawn Obby6_8 cube 0.00 42.50 -583.50  2.2 1 2.2  0.9 0.3 0.3
+dots Obby6_8 1
+spawn Obby6_9 cube 0.00 44.00 -590.20  2.2 1 2.2  0.9 0.3 0.3
+dots Obby6_9 1
+spawn Obby6_10 cube 2.50 44.00 -596.90  2.2 1 2.2  0.9 0.3 0.3
+dots Obby6_10 1
+spawn ObbyFinish cube 0.00 44.00 -608.00  12 1 12  1 0.8 0.2
+dots ObbyFinish 1
+# Hard obby : tres dur mais faisable (chaque saut verifie avec la physique du jeu). Depart sombre au sud du terrain, HardCP<n> = checkpoints, HardFinish = arrivee.
+# Genere par un script (hardobby.mjs).
+spawn HardCP0 cube 60.00 0.50 104.00  10 1 8  0.15 0.12 0.2
+dots HardCP0 1
+spawn Hard1_1 cube 57.50 0.50 114.00  1.2 1 1.2  0.55 0.2 0.25
+dots Hard1_1 1
+spawn Hard1_2 cube 62.50 0.50 121.60  1.2 1 1.2  0.55 0.2 0.25
+dots Hard1_2 1
+spawn Hard1_3 cube 57.50 0.50 129.20  1.2 1 1.2  0.55 0.2 0.25
+dots Hard1_3 1
+spawn Hard1_4 cube 62.50 0.50 136.80  1.2 1 1.2  0.55 0.2 0.25
+dots Hard1_4 1
+spawn Hard1_5 cube 57.50 0.50 144.40  1.2 1 1.2  0.55 0.2 0.25
+dots Hard1_5 1
+spawn Hard1_6 cube 62.50 0.50 152.00  1.2 1 1.2  0.55 0.2 0.25
+dots Hard1_6 1
+spawn Hard1_7 cube 57.50 0.50 159.60  1.2 1 1.2  0.55 0.2 0.25
+dots Hard1_7 1
+spawn Hard1_8 cube 62.50 0.50 167.20  1.2 1 1.2  0.55 0.2 0.25
+dots Hard1_8 1
+spawn HardCP1 cube 60.00 0.50 176.20  7 1 7  0.3 0.85 0.45
+dots HardCP1 1
+spawn Hard2_1 cube 60.00 4.50 184.20  1.5 1 1.5  0.25 0.3 0.6
+dots Hard2_1 1
+spawn Hard2_2 cube 62.00 8.50 189.80  1.5 1 1.5  0.25 0.3 0.6
+dots Hard2_2 1
+spawn Hard2_3 cube 58.00 12.50 195.40  1.5 1 1.5  0.25 0.3 0.6
+dots Hard2_3 1
+spawn Hard2_4 cube 60.00 16.50 201.00  1.5 1 1.5  0.25 0.3 0.6
+dots Hard2_4 1
+spawn Hard2_5 cube 62.00 20.50 206.60  1.5 1 1.5  0.25 0.3 0.6
+dots Hard2_5 1
+spawn Hard2_6 cube 58.00 24.50 212.20  1.5 1 1.5  0.25 0.3 0.6
+dots Hard2_6 1
+spawn HardCP2 cube 60.00 26.50 220.20  7 1 7  0.3 0.85 0.45
+dots HardCP2 1
+spawn Hard3_1 cube 64.00 26.50 232.20  0.5 1 9  0.6 0.6 0.65
+dots Hard3_1 1
+spawn Hard3_2 cube 56.00 26.50 244.20  0.5 1 9  0.6 0.6 0.65
+dots Hard3_2 1
+spawn Hard3_3 cube 64.00 26.50 256.20  0.5 1 9  0.6 0.6 0.65
+dots Hard3_3 1
+spawn Hard3_4 cube 56.00 26.50 268.20  0.5 1 9  0.6 0.6 0.65
+dots Hard3_4 1
+spawn Hard3_5 cube 64.00 26.50 280.20  0.5 1 9  0.6 0.6 0.65
+dots Hard3_5 1
+spawn HardCP3 cube 60.00 26.50 291.20  7 1 7  0.3 0.85 0.45
+dots HardCP3 1
+spawn Hard4_1 cube 60.00 26.50 303.20  2 1 2  0.85 0.35 0.15
+dots Hard4_1 1
+spawn Hard4_2 cube 60.00 26.50 312.80  2 1 2  0.85 0.35 0.15
+dots Hard4_2 1
+spawn Hard4_3 cube 61.50 26.50 322.40  2 1 2  0.85 0.35 0.15
+dots Hard4_3 1
+spawn Hard4_4 cube 58.50 26.50 332.00  2 1 2  0.85 0.35 0.15
+dots Hard4_4 1
+spawn Hard4_5 cube 60.00 26.50 341.60  2 1 2  0.85 0.35 0.15
+dots Hard4_5 1
+spawn Hard4_6 cube 60.00 26.50 351.20  2 1 2  0.85 0.35 0.15
+dots Hard4_6 1
+spawn HardCP4 cube 60.00 26.50 362.20  7 1 7  0.3 0.85 0.45
+dots HardCP4 1
+spawn Hard5_1 cube 62.00 21.50 371.20  1 1 1  0.3 0.6 0.6
+dots Hard5_1 1
+spawn Hard5_2 cube 58.00 25.70 378.20  1 1 1  0.3 0.6 0.6
+dots Hard5_2 1
+spawn Hard5_3 cube 62.00 20.70 385.20  1 1 1  0.3 0.6 0.6
+dots Hard5_3 1
+spawn Hard5_4 cube 58.00 24.90 392.20  1 1 1  0.3 0.6 0.6
+dots Hard5_4 1
+spawn Hard5_5 cube 62.00 19.90 399.20  1 1 1  0.3 0.6 0.6
+dots Hard5_5 1
+spawn Hard5_6 cube 58.00 24.10 406.20  1 1 1  0.3 0.6 0.6
+dots Hard5_6 1
+spawn Hard5_7 cube 60.00 28.30 413.20  1 1 1  0.3 0.6 0.6
+dots Hard5_7 1
+spawn HardCP5 cube 60.00 28.30 422.20  7 1 7  0.3 0.85 0.45
+dots HardCP5 1
+spawn Hard6_Pillar cube 60.00 44.55 433.20  3 46.5 3  0.12 0.1 0.14
+dots Hard6_Pillar 1
+spawn Hard6_1 cube 60.00 30.80 427.20  1 1 1  0.7 0.3 0.8
+dots Hard6_1 1
+spawn Hard6_2 cube 64.24 33.30 428.96  1 1 1  0.7 0.3 0.8
+dots Hard6_2 1
+spawn Hard6_3 cube 66.00 35.80 433.20  1 1 1  0.7 0.3 0.8
+dots Hard6_3 1
+spawn Hard6_4 cube 64.24 38.30 437.44  1 1 1  0.7 0.3 0.8
+dots Hard6_4 1
+spawn Hard6_5 cube 60.00 40.80 439.20  1 1 1  0.7 0.3 0.8
+dots Hard6_5 1
+spawn Hard6_6 cube 55.76 43.30 437.44  1 1 1  0.7 0.3 0.8
+dots Hard6_6 1
+spawn Hard6_7 cube 54.00 45.80 433.20  1 1 1  0.7 0.3 0.8
+dots Hard6_7 1
+spawn Hard6_8 cube 55.76 48.30 428.96  1 1 1  0.7 0.3 0.8
+dots Hard6_8 1
+spawn Hard6_9 cube 60.00 50.80 427.20  1 1 1  0.7 0.3 0.8
+dots Hard6_9 1
+spawn Hard6_10 cube 64.24 53.30 428.96  1 1 1  0.7 0.3 0.8
+dots Hard6_10 1
+spawn Hard6_11 cube 66.00 55.80 433.20  1 1 1  0.7 0.3 0.8
+dots Hard6_11 1
+spawn Hard6_12 cube 64.24 58.30 437.44  1 1 1  0.7 0.3 0.8
+dots Hard6_12 1
+spawn Hard6_13 cube 60.00 60.80 439.20  1 1 1  0.7 0.3 0.8
+dots Hard6_13 1
+spawn HardCP6 cube 60.00 60.80 446.20  7 1 7  0.3 0.85 0.45
+dots HardCP6 1
+spawn Hard7_1 cube 60.00 61.80 455.20  0.9 1 0.9  0.9 0.2 0.2
+dots Hard7_1 1
+spawn Hard7_2 cube 62.50 62.80 462.30  0.9 1 0.9  0.9 0.2 0.2
+dots Hard7_2 1
+spawn Hard7_3 cube 57.50 63.80 469.40  0.9 1 0.9  0.9 0.2 0.2
+dots Hard7_3 1
+spawn Hard7_4 cube 60.00 65.80 476.50  0.9 1 0.9  0.9 0.2 0.2
+dots Hard7_4 1
+spawn Hard7_5 cube 62.50 67.80 483.60  0.9 1 0.9  0.9 0.2 0.2
+dots Hard7_5 1
+spawn Hard7_6 cube 57.50 69.80 490.70  0.9 1 0.9  0.9 0.2 0.2
+dots Hard7_6 1
+spawn Hard7_7 cube 60.00 72.80 497.80  0.9 1 0.9  0.9 0.2 0.2
+dots Hard7_7 1
+spawn HardFinish cube 60.00 72.80 508.80  12 1 12  1 0.8 0.2
+dots HardFinish 1
+bake
