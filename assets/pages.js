@@ -413,6 +413,16 @@
           card.appendChild(frow);
         } else { var nf = el("p", "muted", "No friends yet. "); var fp = el("a", "", "Find players"); fp.href = "players.html"; nf.appendChild(fp); card.appendChild(nf); }
       }
+      /* matches row: how many for everyone, who on your own profile */
+      if (u.matchCount != null) {
+        var mh = el(u.self ? "a" : "p", "friends-head", "Matches (" + u.matchCount + ")"); if (u.self) { mh.href = "match.html"; mh.appendChild(el("span", "chev", "›")); }
+        card.appendChild(mh);
+        if (u.self && u.matches && u.matches.length) {
+          var mrow = el("div", "friends-row");
+          u.matches.forEach(function (f) { var a = el("a", "friend"); a.href = "player.html?name=" + encodeURIComponent(f.username); var av = N.avatar(f, "mid"); if (f.online) { av.appendChild(el("span", "dot on")); } a.appendChild(av); a.appendChild(el("span", "", f.username)); mrow.appendChild(a); });
+          card.appendChild(mrow);
+        } else if (u.self) { var nm = el("p", "muted", "No match yet. "); var mp = el("a", "", "Go to Match"); mp.href = "match.html"; nm.appendChild(mp); card.appendChild(nm); }
+      }
       var act = el("div", "actions-row"); card.appendChild(act);
       if (u.self) {
         /* small menu used by the picture and the banner */
@@ -740,6 +750,61 @@
       gmore.addEventListener("click", function () { gLoad(false); });
       gLoad(true);
   }
+  // suspicious words caught in the game chat, site chat and DMs: staff check each one (real flag / not a flag)
+  function flagsBox(w, me) {
+    if (!api.flags) { return; }
+    var fb = el("div", "admin-notes"); fb.style.marginTop = "24px"; w.appendChild(fb);
+    var title = el("h3", "", "Suspicious words"); fb.appendChild(title);
+    fb.appendChild(el("p", "hint", "Messages from the game chat, the site chat and DMs that contain a word from the list. Read each one and decide."));
+    var seg = el("div", "seg"); seg.setAttribute("role", "tablist"); seg.style.maxWidth = "420px"; seg.style.margin = "10px 0"; fb.appendChild(seg);
+    var status = "open", tabs = {};
+    [["open", "To check"], ["real", "Real flags"], ["ok", "Not a flag"]].forEach(function (x) {
+      var b = el("button", "", x[1]); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(x[0] === status)); tabs[x[0]] = b;
+      b.addEventListener("click", function () { status = x[0]; Object.keys(tabs).forEach(function (k) { tabs[k].setAttribute("aria-selected", String(k === status)); }); load(true); }); seg.appendChild(b);
+    });
+    var list = el("div", "scroll-x"); fb.appendChild(list);
+    var more = el("button", "btn small", "Older"); more.type = "button"; more.style.marginTop = "10px"; more.hidden = true; fb.appendChild(more);
+    var last = 0, table = null;
+    function where(f) { return f.source === "game" ? "Game · " + (f.place === "main" ? "Main" : f.place === "staff" ? "Test" : f.place) : f.source === "chat" ? "Site chat · " + f.place : "DM to " + f.place; }
+    function set(f, s) { api.setFlag(f.id, s).then(function () { N.toast(s === "real" ? "Marked as a real flag" : s === "ok" ? "Marked as not a flag" : "Back to check"); load(true); }, function (e) { N.toast(e.message); }); }
+    function load(reset) {
+      if (reset) { list.textContent = ""; table = null; last = 0; }
+      api.flags(status, last).then(function (r) {
+        tabs.open.textContent = "To check" + (r.open ? " (" + r.open + ")" : "");
+        if (!table) {
+          if (!r.items.length) { list.appendChild(el("p", "hint", status === "open" ? "Nothing to check." : "None yet.")); more.hidden = true; return; }
+          table = el("table", "table"); var th = el("thead"); var hr = el("tr"); ["When", "Where", "Player", "Message", "Found", status === "open" ? "Decide" : "Checked by", "Moderation"].forEach(function (h) { hr.appendChild(el("th", "", h)); }); th.appendChild(hr); table.appendChild(th); table.appendChild(el("tbody")); list.appendChild(table);
+        }
+        var tb = table.querySelector("tbody");
+        r.items.forEach(function (f) {
+          var tr = el("tr"); var when = el("td", "", N.ago(f.at)); when.title = new Date(f.at).toLocaleString(); tr.appendChild(when);
+          tr.appendChild(el("td", "", where(f)));
+          var cu = el("td"); var a = el("a", "", f.user); a.href = "player.html?name=" + encodeURIComponent(f.user); cu.appendChild(a);
+          if (f.banned) { cu.appendChild(document.createTextNode(" ")); cu.appendChild(el("span", "badge admin", "banned")); } tr.appendChild(cu);
+          var ct = el("td", "", f.text); ct.style.whiteSpace = "pre-wrap"; ct.style.wordBreak = "break-word"; tr.appendChild(ct);
+          var cw = el("td"); cw.appendChild(el("strong", "", f.words)); tr.appendChild(cw);
+          var cd = el("td"); var dr = el("div", "mod-row");
+          if (status === "open") { dr.appendChild(button("Real flag", "small primary", function () { set(f, "real"); })); dr.appendChild(button("Not a flag", "small", function () { set(f, "ok"); })); }
+          else { dr.appendChild(el("span", "hint", (f.by || "") + (f.checkedAt ? " · " + N.ago(f.checkedAt) : ""))); dr.appendChild(button("Undo", "small", function () { set(f, "open"); })); }
+          cd.appendChild(dr); tr.appendChild(cd);
+          var cm = el("td"); var mods = el("div", "mod-row"); modButtons(mods, { username: f.user, role: f.role, banned: f.banned }, me, function () { load(true); }, "small"); cm.appendChild(mods); tr.appendChild(cm);
+          tb.appendChild(tr); last = f.id;
+        });
+        more.hidden = r.items.length < 100;
+      }, function (e) { list.textContent = e.message; });
+    }
+    more.addEventListener("click", function () { load(false); });
+    load(true);
+    if (api.flagWords && (me.role === "admin" || me.role === "owner")) { // the list itself: admins and the owner
+      var det = el("details"); det.style.marginTop = "14px"; det.appendChild(el("summary", "label", "Word list")); fb.appendChild(det);
+      det.appendChild(el("p", "hint", "One per line. word = that whole word. word* = words starting with it. *word* = anywhere inside a word. Accents, capitals, l33t letters (0 1 3 4 5 @ $), repeated letters and spaced letters are ignored. Players saying they are under 18 (\"im 14\", \"13 yo\", \"j'ai 15 ans\") are always caught."));
+      var ta = el("textarea", "textarea"); ta.rows = 10; ta.maxLength = 20000; ta.setAttribute("aria-label", "Suspicious word list"); det.appendChild(ta);
+      var row = el("div", "actions-row"); var sv = el("button", "btn primary", "Save list"); sv.type = "button"; var info = el("span", "hint", ""); row.appendChild(sv); row.appendChild(info); det.appendChild(row);
+      var shown = function (r) { info.textContent = r.at ? "Saved " + N.ago(r.at) + " by " + r.by : "Default list"; };
+      api.flagWords().then(function (r) { ta.value = r.words; shown(r); }, function (e) { info.textContent = e.message; });
+      sv.addEventListener("click", function () { sv.disabled = true; api.saveFlagWords(ta.value).then(function (r) { sv.disabled = false; shown(r); N.toast("List saved. New messages are checked with it."); }, function (e) { sv.disabled = false; N.toast(e.message); }); });
+    }
+  }
   function modButtons(row, u, me, done, cls) {
     if (!api.warn || u.deleted || u.username === me.username || rank(me.role) <= rank(u.role)) { return; }
     row.appendChild(button("Warn", cls, function () { warnDialog(u.username, "", done); }));
@@ -761,7 +826,7 @@
     if (!me) { signedOutNotice(w); return; }
     if (!api.reports || ["mod", "admin", "owner"].indexOf(me.role) < 0) { var n = el("div", "notice"); n.appendChild(el("p", "", "This page is for staff.")); w.appendChild(n); return; }
     var view = el("div"); w.appendChild(view);
-    var gcw = el("div"); w.appendChild(gcw); if (me.role === "mod") { gameChatBox(gcw, me); } // mods: the game chat is here (admins have it on the Admin page)
+    var gcw = el("div"); w.appendChild(gcw); if (me.role === "mod") { flagsBox(gcw, me); gameChatBox(gcw, me); } // mods: the game chat is here (admins have it on the Admin page)
     var status = "open";
     function profile(name) { var a = el("a", "", name); a.href = "player.html?name=" + encodeURIComponent(name); return a; }
     function fail(e) { N.toast(e.message); }
@@ -785,13 +850,13 @@
       }, function (e) { list.textContent = e.message; });
     }
 
-    function messageList(items, marked, reload) {
+    function messageList(items, marked, reload, readOnly) {
       var box = el("div", "report-msgs");
       if (!items.length) { box.appendChild(el("p", "muted", "No messages.")); return box; }
       items.forEach(function (m) {
         var row = el("div", "report-msg" + (m.id === marked ? " marked" : "")); var top = el("div", "who"); top.appendChild(profile(m.user));
-        top.appendChild(el("time", "", (ROOM_NAMES[m.room] || m.room) + " · " + when(m.at)));
-        top.appendChild(button("Delete", "small", function () { if (confirm("Delete this message by " + m.user + "?")) { api.deleteMessage(m.id).then(reload, fail); } }));
+        top.appendChild(el("time", "", (m.room === "dm" ? "DM" : m.room === "game" ? "Game · " + (m.server === "main" ? "main server" : m.server) : (ROOM_NAMES[m.room] || m.room)) + " · " + when(m.at)));
+        if (!readOnly) top.appendChild(button("Delete", "small", function () { if (confirm("Delete this message by " + m.user + "?")) { api.deleteMessage(m.id).then(reload, fail); } }));
         row.appendChild(top); row.appendChild(el("p", "body", m.text)); box.appendChild(row);
       });
       return box;
@@ -823,8 +888,13 @@
           if (!d.context.some(function (m) { return m.id === r.message.id; })) { view.appendChild(el("p", "muted", "The reported message has been deleted. Its text is kept above.")); }
           view.appendChild(messageList(d.context, r.message.id, reload));
         }
-        view.appendChild(el("h3", "report-h", "Latest messages by " + t.username));
+        if (d.dms) { // private messages between the two players
+          view.appendChild(el("h3", "report-h", "Private messages between " + r.reporter + " and " + t.username));
+          view.appendChild(messageList(d.dms, null, reload, true));
+        }
+        view.appendChild(el("h3", "report-h", "Latest messages by " + t.username + " on the site"));
         view.appendChild(messageList(d.recent, r.message && r.message.id, reload));
+        if (d.game) { view.appendChild(el("h3", "report-h", "Latest messages by " + t.username + " in the game")); view.appendChild(messageList(d.game, null, reload, true)); }
         window.scrollTo(0, 0);
       }, fail);
     }
@@ -848,12 +918,72 @@
       api.adminNotes().then(function (r) { nt.value = r.text; shown(r); }, function (x) { ninfo.textContent = x.message; });
       ns.addEventListener("click", function () { ns.disabled = true; api.saveAdminNotes(nt.value).then(function (r) { ns.disabled = false; shown(r); N.toast("Notes saved"); }, function (x) { ns.disabled = false; N.toast(x.message); }); });
     }
+    flagsBox(w, me);
+    /* players: search, show only one kind, sort */
+    var S = { text: "", show: "all", sort: "old" };
+    try { S = Object.assign(S, JSON.parse(sessionStorage.getItem("nobsek-admin-players") || "{}")); } catch (e) { /* ignore */ }
+    var tools = el("div", "admin-tools");
+    var find = el("input", "input"); find.type = "search"; find.placeholder = "Search a player"; find.setAttribute("aria-label", "Search a player"); find.value = S.text;
+    var showSel = el("select", "select"); showSel.setAttribute("aria-label", "Show");
+    var GRADES = [["patreon", "PATREON"], ["patreon+", "PATREON+"], ["supporter", "SUPPORTER"], ["supporter+", "SUPPORTER+"], ["vip+", "VIP+"]];
+    [["Everyone", [["all", "Everyone"]]],
+     ["Roles", api.ROLES.slice().reverse().map(function (r) { return ["role:" + r, r.charAt(0).toUpperCase() + r.slice(1) + (r === "player" ? "s (no role)" : r === "vip" ? " (role)" : "s")]; })],
+     ["Status", [["vipnow", "VIP now (role, pass or Patreon)"], ["supporter", "Patreon supporters"], ["banned", "Banned"], ["warned", "With warnings"], ["matched", "With matches"], ["tops", "RICH and MATCH"]]],
+     ["Grades", GRADES.map(function (g) { return ["grade:" + g[0], g[1]]; }).concat([["grade:", "No grade"]])]
+    ].forEach(function (grp) { var og = el("optgroup"); og.label = grp[0]; grp[1].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; og.appendChild(x); }); showSel.appendChild(og); });
+    var sortSel = el("select", "select"); sortSel.setAttribute("aria-label", "Sort");
+    [["old", "Oldest accounts first"], ["new", "Newest accounts first"], ["name", "Name A to Z"], ["name-z", "Name Z to A"], ["coins-desc", "Most coins"], ["coins-asc", "Fewest coins"], ["warnings-desc", "Most warnings"], ["warnings-asc", "Fewest warnings"], ["matches-desc", "Most matches"], ["matches-asc", "Fewest matches"], ["seen", "Last seen"]].forEach(function (o) { var x = el("option", "", o[1]); x.value = o[0]; sortSel.appendChild(x); });
+    showSel.value = S.show; if (showSel.value !== S.show) { S.show = "all"; showSel.value = "all"; }
+    sortSel.value = S.sort; if (sortSel.value !== S.sort) { S.sort = "old"; sortSel.value = "old"; }
+    var countEl = el("span", "hint", "");
+    tools.appendChild(find); tools.appendChild(showSel); tools.appendChild(sortSel); tools.appendChild(countEl); w.appendChild(tools);
     var box = el("div", "scroll-x"); w.appendChild(box);
-    function draw() {
-      api.adminUsers().then(function (us) {
-        box.textContent = ""; var t = el("table", "table"); var th = el("thead"); var hr = el("tr"); ["Player", "Role"].concat(me.role === "owner" && api.setGrade ? ["Grade"] : []).concat(["Coins", "Give coins", "", "Warnings", "Moderation"]).forEach(function (h) { hr.appendChild(el("th", "", h)); }); th.appendChild(hr); t.appendChild(th);
+    var all = null;
+    function keepTools() { try { sessionStorage.setItem("nobsek-admin-players", JSON.stringify(S)); } catch (e) { /* ignore */ } }
+    find.addEventListener("input", function () { S.text = find.value; keepTools(); render(); });
+    showSel.addEventListener("change", function () { S.show = showSel.value; keepTools(); render(); });
+    sortSel.addEventListener("change", function () { S.sort = sortSel.value; keepTools(); render(); });
+    function wanted(u) {
+      var x = S.show;
+      if (S.text && u.username.toLowerCase().indexOf(S.text.trim().toLowerCase()) < 0) { return false; }
+      if (x === "all") { return true; }
+      if (x.indexOf("role:") === 0) { return u.role === x.slice(5); }
+      if (x.indexOf("grade:") === 0) { return (u.grade || "") === x.slice(6); }
+      if (x === "vipnow") { return !!u.vip; }
+      if (x === "supporter") { return !!u.supporter; }
+      if (x === "banned") { return !!u.banned; }
+      if (x === "warned") { return (u.warnings || 0) > 0; }
+      if (x === "matched") { return (u.matches || 0) > 0; }
+      if (x === "tops") { return (u.tops || []).length > 0; }
+      return true;
+    }
+    function sorted(list) {
+      var k = S.sort, num = function (f, dir) { return function (a, b) { return dir * ((a[f] || 0) - (b[f] || 0)) || a.joined - b.joined; }; };
+      var f = { old: function (a, b) { return a.joined - b.joined; }, "new": function (a, b) { return b.joined - a.joined; },
+        name: function (a, b) { return a.username.localeCompare(b.username); }, "name-z": function (a, b) { return b.username.localeCompare(a.username); },
+        "coins-desc": num("coins", -1), "coins-asc": num("coins", 1), "warnings-desc": num("warnings", -1), "warnings-asc": num("warnings", 1),
+        "matches-desc": num("matches", -1), "matches-asc": num("matches", 1), seen: function (a, b) { return (b.last || 0) - (a.last || 0); } }[k];
+      return f ? list.slice().sort(f) : list;
+    }
+    function draw() { api.adminUsers().then(function (us) { all = us; render(); }, function (e) { box.textContent = e.message; }); }
+    function render() {
+      if (!all) { return; }
+      var us = sorted(all.filter(wanted));
+      countEl.textContent = us.length === all.length ? all.length + " players" : us.length + " of " + all.length + " players";
+      (function () {
+        box.textContent = ""; var t = el("table", "table"); var th = el("thead"); var hr = el("tr");
+        ["Player", "Role"].concat(me.role === "owner" && api.setGrade ? ["Grade"] : []).concat(["Coins", "Give coins", "", "Warnings", "Matches", "Moderation"]).forEach(function (h) {
+          var c = el("th", "", h), key = { Coins: "coins", Warnings: "warnings", Matches: "matches", Player: "name" }[h];
+          if (key) { // click a column title to sort by it (again = the other way)
+            c.className = "sortable" + (S.sort.indexOf(key) === 0 ? " on" : ""); c.title = "Sort by " + h.toLowerCase(); c.tabIndex = 0;
+            var go = function () { var d = key === "name" ? ["name", "name-z"] : [key + "-desc", key + "-asc"]; S.sort = S.sort === d[0] ? d[1] : d[0]; sortSel.value = S.sort; render(); };
+            c.addEventListener("click", go); c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+            if (S.sort.indexOf(key) === 0) { c.appendChild(document.createTextNode(/-asc$|-z$/.test(S.sort) ? " ▲" : " ▼")); }
+          }
+          hr.appendChild(c);
+        }); th.appendChild(hr); t.appendChild(th);
         var tb = el("tbody"); us.forEach(function (u) {
-          var tr = el("tr"); var c1 = el("td"); var a = el("a", "", u.username); a.href = "player.html?name=" + encodeURIComponent(u.username); c1.appendChild(a); if (u.seed) { c1.appendChild(document.createTextNode(" ")); c1.appendChild(el("span", "badge example", "example")); } tr.appendChild(c1);
+          var tr = el("tr"); var c1 = el("td"); var a = el("a", "", u.username); a.href = "player.html?name=" + encodeURIComponent(u.username); c1.appendChild(a); if (u.seed) { c1.appendChild(document.createTextNode(" ")); c1.appendChild(el("span", "badge example", "example")); } (u.tops || []).forEach(function (k) { c1.appendChild(document.createTextNode(" ")); c1.appendChild(el("span", "badge top-" + k, k)); }); tr.appendChild(c1);
           var c2 = el("td"); var sel = el("select", "select"); sel.setAttribute("aria-label", "Role of " + u.username); api.ROLES.forEach(function (r) { var o = el("option", "", r); o.value = r; if (r === u.role) { o.selected = true; } sel.appendChild(o); });
           sel.addEventListener("change", function () { api.setRole(u.username, sel.value).then(function () { N.toast("Role saved"); draw(); }, function (x) { N.toast(x.message); draw(); }); }); c2.appendChild(sel); tr.appendChild(c2);
           if (me.role === "owner" && api.setGrade) { var cg = el("td"); var gs = el("select", "select"); gs.setAttribute("aria-label", "Grade of " + u.username); [["", "none"], ["patreon", "PATREON"], ["patreon+", "PATREON+"], ["supporter", "SUPPORTER"], ["supporter+", "SUPPORTER+"], ["vip+", "VIP+"]].forEach(function (g) { var o = el("option", "", g[1]); o.value = g[0]; if (g[0] === (u.grade || "")) { o.selected = true; } gs.appendChild(o); });
@@ -863,11 +993,13 @@
           var c5 = el("td"); var gb = el("button", "btn small", "Apply"); gb.type = "button"; gb.addEventListener("click", function () { api.grantCoins(u.username, amt.value).then(function () { N.toast("Coins updated"); draw(); }, function (x) { N.toast(x.message); }); }); c5.appendChild(gb); tr.appendChild(c5);
           if (u.banned) { c1.appendChild(document.createTextNode(" ")); c1.appendChild(el("span", "badge admin", "banned")); }
           tr.appendChild(el("td", "", String(u.warnings || 0)));
+          tr.appendChild(el("td", "", String(u.matches || 0)));
           var c7 = el("td"); var mods = el("div", "mod-row"); modButtons(mods, u, me, draw, "small"); c7.appendChild(mods); tr.appendChild(c7);
           tb.appendChild(tr);
         });
         t.appendChild(tb); box.appendChild(t);
-      }, function (e) { box.textContent = e.message; });
+        if (!us.length) { box.appendChild(el("p", "muted", "Nobody matches this search.")); }
+      })();
     }
     draw();
     gameChatBox(w, me);

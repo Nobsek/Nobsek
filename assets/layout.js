@@ -48,6 +48,7 @@
     if (u.role && u.role !== "player") { f.appendChild(el("span", "badge " + u.role, u.role)); }
     else if (u.vip && !u.supporter) { f.appendChild(el("span", "badge vip", "VIP")); }
     if (u.supporter) { f.appendChild(el("span", "badge grade " + (u.supporter === "supporter_plus" ? "g-patreon-plus" : "g-patreon"), u.supporter === "supporter_plus" ? "SUPPORTER+" : "SUPPORTER")); } // Patreon supporter
+    (u.tops || []).forEach(function (k) { if (k === "rich" || k === "match") { var b = el("span", "badge top-" + k, k === "rich" ? "RICH" : "MATCH"); b.title = k === "rich" ? "Has the most coins on Nobsek" : "Has the most matches on Nobsek"; f.appendChild(b); } }); // title holders
     if (u.grade && !(u.supporter && /^patreon/.test(u.grade))) { f.appendChild(el("span", "badge grade g-" + u.grade.replace("+", "-plus"), u.grade.toUpperCase())); }
     return f;
   }
