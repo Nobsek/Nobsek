@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nobsek moved to nobsek.com</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://nobsek.com/">
+<meta name="robots" content="noindex">
+<noscript><meta http-equiv="refresh" content="0;url=https://nobsek.com/"></noscript>
+<script>
+(function () {
+  var data = {}, skip = { "nobsek-demo-db": 1, "nobsek-demo-session": 1, nobsekItemNames: 1 };
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^nobsek/.test(k) && !skip[k]) { data[k] = localStorage.getItem(k); } } } catch (e) {}
+  var p = location.pathname, pre = "/Nobsek";
+  if (p.toLowerCase().indexOf(pre.toLowerCase()) === 0) { p = p.slice(pre.length); }
+  var hash = location.hash.replace(/^#/, ""), move = "";
+  if (Object.keys(data).length) { try { move = "nobsek-move=" + btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); } catch (e) {} }
+  var h = [hash, move].filter(Boolean).join("&");
+  location.replace("https://nobsek.com" + (p || "/") + location.search + (h ? "#" + h : ""));
+})();
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1b172a;color:#f5f3ff;font:16px system-ui,sans-serif;text-align:center}a{color:#c4a8ff}</style>
+</head>
+<body><p>Nobsek moved to <a href="https://nobsek.com/">nobsek.com</a>…</p></body>
+</html>
